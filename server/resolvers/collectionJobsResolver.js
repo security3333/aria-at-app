@@ -1,11 +1,13 @@
 const {
-    getCollectionJobs
+  getCollectionJobs
 } = require('../models/services/CollectionJobService');
 
-const collectionJobsResolver = async () => {
-    const collectionJobs = await getCollectionJobs();
+const collectionJobsResolver = async (_, __, context) => {
+  const { transaction } = context;
 
-    return collectionJobs;
+  const collectionJobs = await getCollectionJobs({ transaction });
+
+  return collectionJobs;
 };
 
 module.exports = collectionJobsResolver;

@@ -1,29 +1,37 @@
-const {
-    updateTestPlanReport
-} = require('../../models/services/TestPlanReportService');
+const { AuthenticationError } = require('apollo-server-errors');
 const populateData = require('../../services/PopulatedData/populateData');
+const checkUserRole = require('../helpers/checkUserRole');
+const {
+  updateReviewerStatusByIds
+} = require('../../models/services/ReviewerStatusService');
 
 const promoteVendorReviewStatusResolver = async (
-    { parentContext: { id: testPlanReportId } },
-    { vendorReviewStatus }
+  { parentContext: { id: testPlanReportId } },
+  _,
+  context
 ) => {
-    let updateParams = { vendorReviewStatus };
+  const { user, transaction } = context;
 
-    if (vendorReviewStatus === 'READY') {
-        updateParams = {
-            vendorReviewStatus: 'IN_PROGRESS'
-        };
-    } else if (vendorReviewStatus === 'IN_PROGRESS') {
-        updateParams = {
-            vendorReviewStatus: 'APPROVED'
-        };
-    }
+  const isAdmin = checkUserRole.isAdmin(user?.roles);
+  const isVendor = checkUserRole.isVendor(user?.roles);
+  if (!(isAdmin || isVendor)) {
+    throw new AuthenticationError();
+  }
 
-    if (vendorReviewStatus !== 'APPROVED') {
-        await updateTestPlanReport(testPlanReportId, updateParams);
-    }
+  // This being null means approval is from admin
+  const vendorId = user.vendorId || user.company?.id;
 
-    return populateData({ testPlanReportId });
+  await updateReviewerStatusByIds({
+    testPlanReportId,
+    userId: user.id,
+    values: {
+      vendorId,
+      reviewStatus: 'APPROVED',
+      approvedAt: new Date()
+    },
+    transaction
+  });
+  return populateData({ testPlanReportId }, { context });
 };
 
 module.exports = promoteVendorReviewStatusResolver;

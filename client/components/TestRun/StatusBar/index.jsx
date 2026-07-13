@@ -1,65 +1,58 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Alert, Button } from 'react-bootstrap';
-import { Octicon, Octicons } from 'octicons-react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons';
 import nextId from 'react-id-generator';
+import styles from './StatusBar.module.css';
 
 const StatusBar = ({
-    hasConflicts = false,
-    handleReviewConflictsButtonClick = () => {}
+  hasConflicts = false,
+  handleReviewConflictsButtonClick = () => {}
 }) => {
-    const [statuses, setStatuses] = useState([]);
+  const [statuses, setStatuses] = useState([]);
 
-    useEffect(() => {
-        const statuses = [];
+  useEffect(() => {
+    const statuses = [];
 
-        if (hasConflicts) {
-            const variant = 'warning';
-            const action = (
-                <Button
-                    className="ms-auto"
-                    variant={variant}
-                    onClick={handleReviewConflictsButtonClick}
-                >
-                    Review Conflicts
-                </Button>
-            );
-            const icon = 'alert';
-            const message = 'This test has conflicting results';
-            statuses.push({
-                action,
-                icon,
-                message,
-                variant
-            });
-        }
+    if (hasConflicts) {
+      const variant = 'warning';
+      const action = (
+        <Button variant={variant} onClick={handleReviewConflictsButtonClick}>
+          Review Conflicts
+        </Button>
+      );
+      const icon = faExclamationTriangle;
+      const message = 'This test has conflicting results';
+      statuses.push({
+        action,
+        icon,
+        message,
+        variant
+      });
+    }
 
-        setStatuses(statuses);
-    }, []);
+    setStatuses(statuses);
+  }, []);
 
-    return (
-        <>
-            {statuses.map(({ action, icon, message, variant }) => {
-                return (
-                    <Alert
-                        key={nextId()}
-                        variant={variant}
-                        className="status-bar"
-                    >
-                        <Octicon icon={Octicons[icon]} className="me-2" />{' '}
-                        {message}
-                        {action}
-                    </Alert>
-                );
-            })}
-        </>
-    );
+  return (
+    <>
+      {statuses.map(({ action, icon, message, variant }) => {
+        return (
+          <Alert key={nextId()} variant={variant} className={styles.statusBar}>
+            <FontAwesomeIcon icon={icon} /> {message}
+            {action}
+          </Alert>
+        );
+      })}
+    </>
+  );
 };
 
 StatusBar.propTypes = {
-    issues: PropTypes.array,
-    hasConflicts: PropTypes.bool,
-    handleReviewConflictsButtonClick: PropTypes.func
+  issues: PropTypes.array,
+  hasConflicts: PropTypes.bool,
+  handleReviewConflictsButtonClick: PropTypes.func
 };
 
 export default StatusBar;

@@ -1,40 +1,41 @@
 const { AuthenticationError } = require('apollo-server');
 
 const {
-    getCollectionJobById,
-    retryCanceledCollections
+  getCollectionJobById,
+  retryCanceledCollections
 } = require('../../models/services/CollectionJobService');
 
 const { COLLECTION_JOB_STATUS } = require('../../util/enums');
 
 const retryCanceledCollectionsResolver = async (
-    { parentContext: { id: collectionJobId } },
-    _,
-    { user }
+  { parentContext: { id: collectionJobId } },
+  _,
+  context
 ) => {
-    if (
-        !user?.roles.find(
-            role => role.name === 'ADMIN' || role.name === 'TESTER'
-        )
-    ) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    const collectionJob = await getCollectionJobById(collectionJobId);
+  if (
+    !user?.roles.find(role => role.name === 'ADMIN' || role.name === 'TESTER')
+  ) {
+    throw new AuthenticationError();
+  }
 
-    if (!collectionJob) {
-        throw new Error(
-            `Could not find collection job with id ${collectionJobId}`
-        );
-    }
+  const collectionJob = await getCollectionJobById({
+    id: collectionJobId,
+    transaction
+  });
 
-    if (collectionJob.status !== COLLECTION_JOB_STATUS.CANCELLED) {
-        throw new Error(
-            `Collection job with id ${collectionJobId} is ${collectionJob.status} not CANCELLED`
-        );
-    }
+  if (!collectionJob) {
+    throw new Error(`Could not find collection job with id ${collectionJobId}`);
+  }
 
-    return retryCanceledCollections({ collectionJob });
+  if (collectionJob.status !== COLLECTION_JOB_STATUS.CANCELLED) {
+    throw new Error(
+      `Collection job with id ${collectionJobId} is ${collectionJob.status} not CANCELLED`
+    );
+  }
+
+  return retryCanceledCollections({ collectionJob }, { transaction });
 };
 
 module.exports = retryCanceledCollectionsResolver;

@@ -3,30 +3,20 @@
 # One username per line.
 
 jongund
-MarcoZehe
 jscholes
 shirsha
 robfentress
 a11ydoer
 jha11y
-brettplewis1966
 hadirangin
 AlyssaGourley
 IsaDC
-sinabahram
-avo4-1925562
-jkva
 howard-e
-alflennik
-louis4533
 alaina-a11y
 RUSteinberg
 SamuelHShaw
 mjawili
 dylansheffer
-leibylucw
-aleenaloves
-Paul-Clue
 ccanash
 lolaodelola
 garcialo
@@ -35,3 +25,8 @@ j-yarbrough
 stevefaulkner
 stalgiag
 gnarf
+tactics2
+lezette
+BrettLewisVispero
+LorenMora
+tuncaytugce

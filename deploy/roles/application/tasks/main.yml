@@ -8,7 +8,25 @@
   set_fact:
     source_dir: /home/{{application_user}}/aria-at-report
 
-- include: upload-source-code.yml
+- include_tasks: upload-source-code.yml
+
+- name: Ensure /etc/sudoers.d/10_aria-bot file exists to execute the import-tests script
+  block:
+    - name: Create /etc/sudoers.d/10_aria-bot file with correct permissions
+      file:
+        path: /etc/sudoers.d/10_aria-bot
+        state: touch
+        mode: '0440'
+      become: yes
+
+    - name: Allow aria-bot user to run import-tests script
+      lineinfile:
+        path: /etc/sudoers.d/10_aria-bot
+        state: present
+        line: 'aria-bot ALL=(ALL) NOPASSWD:{{source_dir}}/deploy/scripts/export-and-exec.sh'
+        validate: 'visudo -cf %s'
+      become: yes
+  when: deployment_mode != 'development'
 
 # TODO: these permissions changes are a workaround solution
 
@@ -17,16 +35,27 @@
     path: '{{source_dir}}/server/scripts'
     mode: '0777'
     recurse: yes
+  become: yes
   when: deployment_mode != 'development'
-  notify: "restart server"
+  notify: 'restart server'
 
 - name: Make server resources folder writable for import tests API endpoint
   file:
     path: '{{source_dir}}/server/resources'
     mode: '0777'
     recurse: yes
+  become: yes
   when: deployment_mode != 'development'
-  notify: "restart server"
+  notify: 'restart server'
+
+- name: Make client resources folder writable for import harness
+  file:
+    path: '{{source_dir}}/client/resources'
+    mode: '0777'
+    recurse: yes
+  become: yes
+  when: deployment_mode != 'development'
+  notify: 'restart server'
 
 - name: Link application code
   file:
@@ -76,12 +105,32 @@
   args:
     chdir: '{{source_dir}}'
 
+- name: Import latest tests and harness from w3c/aria-at
+  shell: ../deploy/scripts/export-and-exec.sh {{environment_config.dest}} node ./scripts/import-tests/index.js
+  become: yes
+  args:
+    chdir: '{{source_dir}}/server'
+
 - name: Build front end package
   command: ./deploy/scripts/export-and-exec.sh {{environment_config.dest}} yarn workspace client build
   become: yes
   args:
     chdir: '{{source_dir}}'
 
-- include: service.yml
+- import_tasks: service.yml
 
-- include: cron.yml
+- name: Create database dump after build in sandbox via curl
+  shell: >
+    curl -v -X POST \
+         -H "Content-Type: application/json" \
+         -d '{"dumpFileName":"build_dump.sql"}' \
+         "https://{{fqdn}}/api/database/dump" || echo "Curl failed with exit code $?"
+  register: curl_result
+  failed_when: "'Curl failed with exit code' in curl_result.stdout"
+  when: deployment_mode == 'sandbox'
+
+- debug:
+    var: curl_result.stdout_lines
+  when: deployment_mode == 'sandbox'
+
+- include_tasks: cron.yml

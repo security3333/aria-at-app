@@ -1,23 +1,36 @@
 const testResultsResolver = require('../TestPlanRun/testResultsResolver');
+const { getTestPlanRuns } = require('../../models/services/TestPlanRunService');
 
 const finalizedTestResultsResolver = async (testPlanReport, _, context) => {
-    if (!testPlanReport.testPlanRuns.length) {
-        return null;
-    }
+  const { transaction } = context;
 
-    // Since conflicts are now resolved, all testPlanRuns are interchangeable.
-    const testPlanRun = testPlanReport.testPlanRuns[0];
+  // Populate testPlanRuns for this report
+  const testPlanRuns = await getTestPlanRuns({
+    where: { testPlanReportId: testPlanReport.id },
+    transaction
+  });
 
-    return testResultsResolver(
-        {
-            testPlanReport,
-            testResults: testPlanRun.testResults.filter(
-                testResult => !!testResult.completedAt
-            )
-        },
-        null,
-        context
-    );
+  if (!testPlanRuns.length) {
+    return null;
+  }
+
+  // Return the primary test plan run, otherwise pick the first TestPlanRun found.
+  const testPlanRun =
+    testPlanRuns.find(({ isPrimary }) => isPrimary) ||
+    testPlanRuns.find(testPlanRun =>
+      testPlanRun.testResults?.some(testResult => !!testResult.completedAt)
+    ) ||
+    testPlanRuns[0];
+
+  const testPlanRunForResolver = {
+    ...testPlanRun.dataValues,
+    testPlanReport,
+    testResults: testPlanRun.testResults.filter(
+      testResult => !!testResult.completedAt
+    )
+  };
+
+  return testResultsResolver(testPlanRunForResolver, null, context);
 };
 
 module.exports = finalizedTestResultsResolver;

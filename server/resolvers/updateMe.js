@@ -2,17 +2,19 @@ const { AuthenticationError } = require('apollo-server-express');
 const { bulkGetOrReplaceUserAts } = require('../models/services/UserService');
 
 const updateMeResolver = async (_, { input: { atIds } }, context) => {
-    if (!context.user) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    await bulkGetOrReplaceUserAts(
-        { userId: context.user.id },
-        atIds.map(atId => ({ atId })),
-        { comparisonKeys: ['atId'] }
-    );
+  if (!user) {
+    throw new AuthenticationError();
+  }
 
-    return context.user;
+  await bulkGetOrReplaceUserAts({
+    where: { userId: user.id },
+    valuesList: atIds.map(atId => ({ atId })),
+    transaction
+  });
+
+  return user;
 };
 
 module.exports = updateMeResolver;

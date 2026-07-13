@@ -1,16 +1,23 @@
 const { AuthenticationError } = require('apollo-server');
-const { findOrCreateAtVersion } = require('../../models/services/AtService');
+const {
+  findOrCreateAtVersion
+} = require('../../models/services/AtVersionService');
 
 const findOrCreateAtVersionResolver = async (
-    { parentContext: { id: atId } },
-    { input: { name, releasedAt } },
-    { user }
+  { parentContext: { id: atId } },
+  { input: { name, releasedAt } },
+  context
 ) => {
-    if (!user?.roles.find(role => role.name === 'ADMIN')) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    return findOrCreateAtVersion({ atId, name, releasedAt });
+  if (!user?.roles.find(role => role.name === 'ADMIN')) {
+    throw new AuthenticationError();
+  }
+
+  return findOrCreateAtVersion({
+    where: { atId, name, releasedAt },
+    transaction
+  });
 };
 
 module.exports = findOrCreateAtVersionResolver;

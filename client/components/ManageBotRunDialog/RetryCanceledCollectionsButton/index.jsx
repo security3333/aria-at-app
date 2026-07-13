@@ -3,47 +3,40 @@ import PropTypes from 'prop-types';
 import { Button } from 'react-bootstrap';
 import { useMutation } from '@apollo/client';
 import { RETRY_CANCELED_COLLECTIONS } from '../queries';
+import { CollectionJobPropType } from '../../common/proptypes';
 
 const RetryCanceledCollectionsButton = ({
-    collectionJob,
-    onClick = () => {}
+  collectionJob,
+  onClick = () => {}
 }) => {
-    if (!collectionJob) {
-        return null;
-    }
+  const [retryCanceledCollections] = useMutation(RETRY_CANCELED_COLLECTIONS, {
+    variables: { collectionJobId: collectionJob.id },
+    skip: !collectionJob
+  });
 
-    const [retryCanceledCollections] = useMutation(RETRY_CANCELED_COLLECTIONS, {
-        variables: { collectionJobId: collectionJob.id }
-    });
+  if (!collectionJob) {
+    return null;
+  }
 
-    const handleClick = async () => {
-        await retryCanceledCollections();
-        await onClick();
-    };
+  const handleClick = async () => {
+    await retryCanceledCollections();
+    await onClick();
+  };
 
-    return (
-        <Button
-            variant="secondary"
-            onClick={handleClick}
-            disabled={collectionJob.status !== 'CANCELLED'}
-        >
-            Retry Cancelled Collections
-        </Button>
-    );
+  return (
+    <Button
+      variant="secondary"
+      onClick={handleClick}
+      disabled={collectionJob.status !== 'CANCELLED'}
+    >
+      Retry Cancelled Collections
+    </Button>
+  );
 };
 
 RetryCanceledCollectionsButton.propTypes = {
-    collectionJob: PropTypes.shape({
-        id: PropTypes.string,
-        status: PropTypes.oneOf([
-            'QUEUED',
-            'RUNNING',
-            'CANCELLED',
-            'COMPLETED',
-            'ERROR'
-        ])
-    }),
-    onClick: PropTypes.func
+  collectionJob: CollectionJobPropType,
+  onClick: PropTypes.func
 };
 
 export default RetryCanceledCollectionsButton;

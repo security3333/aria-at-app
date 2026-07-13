@@ -1,178 +1,245 @@
 /* eslint-disable no-console */
 const fs = require('fs');
-const db = require('../../models');
-const populateFakeTestResults = require('./populateFakeTestResults');
+const { sequelize } = require('../../models');
+const {
+  populateFakeTestResults,
+  FAKE_RESULT_CONFLICTS_OPTIONS
+} = require('./populateFakeTestResults');
 
-const populateTestDatabase = async () => {
-    const testDataScript = fs.readFileSync(
-        __dirname + '/pg_dump_2021_05_test_data.sql',
-        'utf-8'
-    );
+const populateTestDatabase = async transaction => {
+  const testDataScript = fs.readFileSync(
+    __dirname + '/pg_dump_test_data.sql',
+    'utf-8'
+  );
 
-    await db.sequelize.query(testDataScript);
+  await sequelize.query(testDataScript, { transaction });
 
-    await populateFakeTestResults(1, [
-        'completeAndPassing',
-        'incompleteAndPassing',
-        'incompleteAndFailingDueToNoOutputAssertions',
-        'incompleteAndEmpty',
-        null,
-        'completeAndFailingDueToIncorrectAssertions',
-        'completeAndFailingDueToNoOutputAssertions',
-        'completeAndFailingDueToUnexpectedBehaviors',
-        'completeAndPassing'
-    ]);
+  // Convenient way to generate conflicts between TestPlanRuns attached to
+  // the same TestPlanReport
+  const conflicts = [
+    ['completeAndPassing', 'completeAndFailingDueToIncorrectAssertions'],
+    [
+      'completeAndFailingDueToIncorrectAssertions',
+      'completeAndFailingDueToNoOutputAssertions'
+    ],
+    ['completeAndPassing', 'completeAndFailingDueToNegativeSideEffects'],
+    [
+      'completeAndFailingDueToNoOutputAssertions',
+      'completeAndFailingDueToMultiple'
+    ]
+  ];
 
-    // Report 2 contains conflicts which is convenient to have in sample data
-    const conflicts = [
-        ['completeAndPassing', 'completeAndFailingDueToIncorrectAssertions'],
-        [
-            'completeAndFailingDueToIncorrectAssertions',
-            'completeAndFailingDueToNoOutputAssertions'
-        ],
-        ['completeAndPassing', 'completeAndFailingDueToUnexpectedBehaviors'],
-        [
-            'completeAndFailingDueToNoOutputAssertions',
-            'completeAndFailingDueToMultiple'
-        ]
-    ];
+  await populateFakeTestResults(
+    1,
+    [
+      'completeAndPassing',
+      'incompleteAndPassing',
+      'incompleteAndFailingDueToNoOutputAssertions',
+      'incompleteAndEmpty',
+      null,
+      'completeAndFailingDueToIncorrectAssertions',
+      'completeAndFailingDueToNoOutputAssertions',
+      'completeAndFailingDueToNegativeSideEffects'
+    ],
+    {
+      transaction,
+      numFakeTestResultConflicts: FAKE_RESULT_CONFLICTS_OPTIONS.ALL
+    }
+  );
 
-    await populateFakeTestResults(2, [
-        'completeAndPassing',
-        null,
-        null,
-        conflicts[0][0],
-        conflicts[1][0],
-        conflicts[2][0],
-        conflicts[3][0],
-        'incompleteAndPassing'
-    ]);
+  await populateFakeTestResults(
+    2,
+    [
+      'completeAndPassing',
+      null,
+      null,
+      conflicts[0][0],
+      conflicts[1][0],
+      conflicts[2][0],
+      conflicts[3][0],
+      'incompleteAndFailingDueToNegativeSideEffects'
+    ],
+    { transaction }
+  );
 
-    await populateFakeTestResults(3, [
-        'completeAndPassing',
-        null,
-        null,
-        conflicts[0][1],
-        conflicts[1][1],
-        conflicts[2][1],
-        conflicts[3][1],
-        'incompleteAndFailingDueToUnexpectedBehaviors',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(
+    3,
+    [
+      'completeAndPassing',
+      null,
+      null,
+      conflicts[0][1],
+      conflicts[1][1],
+      conflicts[2][1],
+      conflicts[3][1],
+      'incompleteAndFailingDueToNegativeSideEffects'
+    ],
+    { transaction }
+  );
 
-    await populateFakeTestResults(4, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndFailingDueToIncorrectAssertions',
-        'completeAndFailingDueToNoOutputAssertions',
-        'completeAndFailingDueToUnexpectedBehaviors',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(
+    4,
+    [
+      'completeAndPassing',
+      'completeAndPassing',
+      'completeAndFailingDueToIncorrectAssertions',
+      'completeAndFailingDueToNoOutputAssertions',
+      'completeAndFailingDueToNegativeSideEffects'
+    ],
+    { transaction }
+  );
 
-    await populateFakeTestResults(5, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndFailingDueToIncorrectAssertions',
-        'completeAndPassing',
-        'completeAndFailingDueToNoOutputAssertions',
-        'completeAndPassing',
-        'completeAndFailingDueToUnexpectedBehaviors',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(
+    5,
+    [
+      'completeAndPassing',
+      'completeAndPassing',
+      'completeAndFailingDueToIncorrectAssertions',
+      'completeAndPassing',
+      'completeAndFailingDueToNoOutputAssertions',
+      'completeAndPassing',
+      'completeAndFailingDueToNegativeSideEffects'
+    ],
+    { transaction }
+  );
 
-    await populateFakeTestResults(6, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndFailingDueToIncorrectAssertions',
-        'completeAndPassing',
-        'completeAndFailingDueToIncorrectAssertions',
-        'completeAndFailingDueToUnexpectedBehaviors',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(
+    6,
+    [
+      'completeAndPassing',
+      'completeAndPassing',
+      'completeAndFailingDueToIncorrectAssertions',
+      'completeAndPassing',
+      'completeAndFailingDueToIncorrectAssertions',
+      'completeAndFailingDueToNegativeSideEffects'
+    ],
+    { transaction }
+  );
 
-    await populateFakeTestResults(7, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndFailingDueToIncorrectAssertions',
-        'completeAndPassing',
-        'completeAndFailingDueToNoOutputAssertions',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(
+    7,
+    [
+      'completeAndPassing',
+      'completeAndPassing',
+      'completeAndPassing',
+      'completeAndFailingDueToIncorrectAssertions',
+      'completeAndPassing',
+      'completeAndFailingDueToNoOutputAssertions'
+    ],
+    { transaction }
+  );
 
-    await populateFakeTestResults(8, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(8, ['completeAndPassing'], { transaction });
 
-    await populateFakeTestResults(9, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(9, ['completeAndPassing'], { transaction });
 
-    await populateFakeTestResults(10, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(10, ['completeAndPassing'], { transaction });
 
-    await populateFakeTestResults(11, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(11, ['completeAndPassing'], { transaction });
 
-    await populateFakeTestResults(12, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(12, ['completeAndPassing'], { transaction });
 
-    await populateFakeTestResults(13, [
-        'completeAndPassing',
-        'completeAndPassing',
-        'completeAndPassing'
-    ]);
+  await populateFakeTestResults(13, ['completeAndPassing'], { transaction });
 
-    await populateFakeTestResults(14, new Array(16).fill('completeAndPassing'));
+  await populateFakeTestResults(14, ['completeAndPassing'], {
+    transaction
+  });
 
-    await populateFakeTestResults(15, new Array(8).fill('completeAndPassing'));
+  await populateFakeTestResults(15, ['completeAndPassing'], {
+    transaction
+  });
 
-    console.info(
-        'Successfully populated. Please wait a moment for the process to close.'
-    );
+  await populateFakeTestResults(16, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(17, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(18, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(19, ['completeAndPassing'], {
+    transaction
+  });
+
+  // Slightly different from older already recommended TestPlanRun 13 to get
+  // multiple results shown for:
+  // Recommended Report + Checkbox Example (Mixed-State) + NVDA + Chrome
+  await populateFakeTestResults(
+    20,
+    [
+      'completeAndPassing',
+      'completeAndPassing',
+      'completeAndFailingDueToNegativeSideEffects'
+    ],
+    { transaction }
+  );
+
+  // Conflicting with TestPlanRun 1
+  await populateFakeTestResults(
+    21,
+    [
+      'completeAndFailingDueToIncorrectAssertions',
+      'incompleteAndPassing',
+      'incompleteAndFailingDueToNoOutputAssertions',
+      'incompleteAndEmpty',
+      'completeAndPassing',
+      'completeAndFailingDueToNegativeSideEffects'
+    ],
+    {
+      transaction,
+      numFakeTestResultConflicts: FAKE_RESULT_CONFLICTS_OPTIONS.ALL
+    }
+  );
+
+  await populateFakeTestResults(22, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(23, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(24, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(25, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(26, ['completeAndPassing'], {
+    transaction,
+    varyOutputsPerScenario: true
+  });
+
+  await populateFakeTestResults(27, ['completeAndPassing'], {
+    transaction
+  });
+
+  await populateFakeTestResults(29, ['completeAndPassing'], {
+    transaction,
+    atVersionId: 5
+  });
+
+  await populateFakeTestResults(30, ['completeAndPassing'], {
+    transaction,
+    atVersionId: 5,
+    varyOutputsPerScenario: true
+  });
+
+  console.info(
+    'Successfully populated. Please wait a moment for the process to close.'
+  );
 };
 
 if (require.main === module)
-    populateTestDatabase().catch(error => {
-        console.error(error);
-    });
+  sequelize.transaction(populateTestDatabase).catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 
 module.exports = populateTestDatabase;

@@ -1,24 +1,29 @@
 const { AuthenticationError } = require('apollo-server');
 const {
-    removeTestPlanReport
+  removeTestPlanReportById
 } = require('../../models/services/TestPlanReportService');
 const {
-    removeTestPlanRunByQuery
+  removeTestPlanRunByQuery
 } = require('../../models/services/TestPlanRunService');
 
 const deleteTestPlanReportResolver = async (
-    { parentContext: { id: testPlanReportId } },
-    _,
-    { user }
+  { parentContext: { id: testPlanReportId } },
+  _,
+  context
 ) => {
-    if (!user?.roles.find(role => role.name === 'ADMIN')) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    await removeTestPlanRunByQuery({ testPlanReportId });
-    await removeTestPlanReport(testPlanReportId);
+  if (!user?.roles.find(role => role.name === 'ADMIN')) {
+    throw new AuthenticationError();
+  }
 
-    return true;
+  await removeTestPlanRunByQuery({
+    where: { testPlanReportId },
+    transaction
+  });
+  await removeTestPlanReportById({ id: testPlanReportId, transaction });
+
+  return true;
 };
 
 module.exports = deleteTestPlanReportResolver;

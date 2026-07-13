@@ -1,56 +1,36 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import PropTypes from 'prop-types';
-import styled from '@emotion/styled';
+import styles from './AriaLiveRegionProvider.module.css';
 
 const AriaLiveRegionContext = React.createContext();
 
-const VisuallyHiddenAriaLiveRegion = styled.span`
-    border: 0;
-    clip: rect(0 0 0 0);
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    padding: 0;
-    position: absolute;
-    width: 1px;
-`;
-
 export const useAriaLiveRegion = () => {
-    const context = useContext(AriaLiveRegionContext);
-    if (!context) {
-        console.warn(
-            'useAriaLiveRegion must be used within an AriaLiveRegionProvider'
-        );
-    }
-    return context;
+  const context = useContext(AriaLiveRegionContext);
+  if (!context) {
+    throw new Error(
+      'useAriaLiveRegion must be used within an AriaLiveRegionProvider'
+    );
+  }
+  return context;
 };
 
-export const AriaLiveRegionProvider = ({ baseMessage = '', children }) => {
-    const [message, setMessage] = useState(baseMessage);
+export const AriaLiveRegionProvider = ({ children }) => {
+  const [alertMessage, setAlertMessage] = useState('');
 
-    useEffect(() => {
-        return () => {
-            setMessage('');
-        };
-    }, []);
-
-    const updateMessage = newMessage => {
-        setMessage(baseMessage + newMessage);
-    };
-
-    return (
-        <AriaLiveRegionContext.Provider
-            value={{ message, setMessage: updateMessage }}
-        >
-            {children}
-            <VisuallyHiddenAriaLiveRegion aria-live="polite">
-                {message}
-            </VisuallyHiddenAriaLiveRegion>
-        </AriaLiveRegionContext.Provider>
-    );
+  return (
+    <AriaLiveRegionContext.Provider value={setAlertMessage}>
+      {children}
+      <span
+        className={styles.visuallyHiddenAriaLiveRegion}
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {alertMessage}
+      </span>
+    </AriaLiveRegionContext.Provider>
+  );
 };
 
 AriaLiveRegionProvider.propTypes = {
-    baseMessage: PropTypes.string,
-    children: PropTypes.node.isRequired
+  children: PropTypes.node.isRequired
 };

@@ -2,8 +2,6 @@
   "id": "thisisatestid",
   "atIds": [1, 2],
   "title": "Trigger an alert in reading mode",
-  "atMode": "READING",
-  "viewers": [],
   "rowNumber": "1",
   "scenarios": [
     {
@@ -31,12 +29,12 @@
     {
       "id": "MDEyZeyIzIjoiTmpKa09leUl5SWpvaU1qVXlJbjBHSmtNRyJ9DIzZj",
       "text": "Role 'alert' is conveyed",
-      "priority": "REQUIRED"
+      "priority": "MUST"
     },
     {
       "id": "MjEyOeyIzIjoiTmpKa09leUl5SWpvaU1qVXlJbjBHSmtNRyJ9DUwY2",
       "text": "Text 'Hello' is conveyed",
-      "priority": "REQUIRED"
+      "priority": "MUST"
     }
   ],
   "renderedUrls": {
@@ -70,8 +68,7 @@
           "modulePath": "scripts/setFocusOnButton.module.js",
           "description": "sets focus on the 'Trigger Alert' button"
         },
-        "referencePage":
-        "reference/2021-10-15_143458/alert.setFocusOnButton.html"
+        "referencePage": "reference/2021-10-15_143458/alert.setFocusOnButton.html"
       },
       "commands": [
         {
@@ -123,8 +120,7 @@
           "modulePath": "scripts/setFocusOnButton.module.js",
           "description": "sets focus on the 'Trigger Alert' button"
         },
-        "referencePage":
-        "reference/2021-10-15_143458/alert.setFocusOnButton.html"
+        "referencePage": "reference/2021-10-15_143458/alert.setFocusOnButton.html"
       },
       "commands": [
         {

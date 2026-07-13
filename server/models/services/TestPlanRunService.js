@@ -1,11 +1,12 @@
 const ModelService = require('./ModelService');
 const {
-    TEST_PLAN_RUN_ATTRIBUTES,
-    TEST_PLAN_REPORT_ATTRIBUTES,
-    USER_ATTRIBUTES,
-    TEST_PLAN_VERSION_ATTRIBUTES,
-    AT_ATTRIBUTES,
-    BROWSER_ATTRIBUTES
+  TEST_PLAN_RUN_ATTRIBUTES,
+  TEST_PLAN_REPORT_ATTRIBUTES,
+  USER_ATTRIBUTES,
+  TEST_PLAN_VERSION_ATTRIBUTES,
+  AT_ATTRIBUTES,
+  BROWSER_ATTRIBUTES,
+  TEST_PLAN_ATTRIBUTES
 } = require('./helpers');
 const { TestPlanRun, sequelize } = require('../');
 
@@ -21,25 +22,26 @@ const { TestPlanRun, sequelize } = require('../');
  * @returns {{association: string, attributes: string[]}}
  */
 const testPlanReportAssociation = (
-    testPlanReportAttributes,
-    testPlanRunAttributes,
-    testPlanVersionAttributes,
-    atAttributes,
-    browserAttributes,
-    userAttributes
+  testPlanReportAttributes,
+  testPlanRunAttributes,
+  testPlanVersionAttributes,
+  testPlanAttributes,
+  atAttributes,
+  browserAttributes,
+  userAttributes
 ) => ({
-    association: 'testPlanReport',
-    attributes: testPlanReportAttributes,
-    include: [
-        // eslint-disable-next-line no-use-before-define
-        testPlanRunAssociation(testPlanRunAttributes, userAttributes),
-        // eslint-disable-next-line no-use-before-define
-        testPlanVersionAssociation(testPlanVersionAttributes),
-        // eslint-disable-next-line no-use-before-define
-        atAssociation(atAttributes),
-        // eslint-disable-next-line no-use-before-define
-        browserAssociation(browserAttributes)
-    ]
+  association: 'testPlanReport',
+  attributes: testPlanReportAttributes,
+  include: [
+    // eslint-disable-next-line no-use-before-define
+    testPlanRunAssociation(testPlanRunAttributes, userAttributes),
+    // eslint-disable-next-line no-use-before-define
+    testPlanVersionAssociation(testPlanVersionAttributes, testPlanAttributes),
+    // eslint-disable-next-line no-use-before-define
+    atAssociation(atAttributes),
+    // eslint-disable-next-line no-use-before-define
+    browserAssociation(browserAttributes)
+  ]
 });
 
 /**
@@ -51,21 +53,37 @@ const testPlanReportAssociation = (
  * @returns {{association: string, attributes: string[]}}
  */
 const testPlanRunAssociation = (testPlanRunAttributes, userAttributes) => ({
-    association: 'testPlanRuns',
-    attributes: testPlanRunAttributes,
-    include: [
-        // eslint-disable-next-line no-use-before-define
-        userAssociation(userAttributes)
-    ]
+  association: 'testPlanRuns',
+  attributes: testPlanRunAttributes,
+  include: [
+    // eslint-disable-next-line no-use-before-define
+    userAssociation(userAttributes)
+  ]
 });
 
 /**
  * @param {string[]} testPlanVersionAttributes - TestPlanVersion attributes
  * @returns {{association: string, attributes: string[]}}
  */
-const testPlanVersionAssociation = testPlanVersionAttributes => ({
-    association: 'testPlanVersion',
-    attributes: testPlanVersionAttributes
+const testPlanVersionAssociation = (
+  testPlanVersionAttributes,
+  testPlanAttributes
+) => ({
+  association: 'testPlanVersion',
+  attributes: testPlanVersionAttributes,
+  include: [
+    // eslint-disable-next-line no-use-before-define
+    testPlanAssociation(testPlanAttributes)
+  ]
+});
+
+/**
+ * @param {string[]} testPlanAttributes - TestPlan attributes
+ * @returns {{association: string, attributes: string[]}}
+ */
+const testPlanAssociation = testPlanAttributes => ({
+  association: 'testPlan',
+  attributes: testPlanAttributes
 });
 
 /**
@@ -73,8 +91,8 @@ const testPlanVersionAssociation = testPlanVersionAttributes => ({
  * @returns {{association: string, attributes: string[]}}
  */
 const atAssociation = atAttributes => ({
-    association: 'at',
-    attributes: atAttributes
+  association: 'at',
+  attributes: atAttributes
 });
 
 /**
@@ -82,8 +100,8 @@ const atAssociation = atAttributes => ({
  * @returns {{association: string, attributes: string[]}}
  */
 const browserAssociation = browserAttributes => ({
-    association: 'browser',
-    attributes: browserAttributes
+  association: 'browser',
+  attributes: browserAttributes
 });
 
 /**
@@ -91,288 +109,307 @@ const browserAssociation = browserAttributes => ({
  * @returns {{association: string, attributes: string[]}}
  */
 const userAssociation = userAttributes => ({
-    association: 'tester',
-    attributes: userAttributes
+  association: 'tester',
+  attributes: userAttributes
 });
 
 // TestPlanRun
 
 /**
- * @param {number} id - id of TestPlanRun to be retrieved
- * @param {string[]} testPlanRunAttributes - TestPlanRun attributes to be returned in the result
- * @param {string[]} nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
- * @param {string[]} testPlanReportAttributes - TestPlanReport attributes to be returned in the result
- * @param {string[]} testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
- * @param {string[]} atAttributes - AT attributes to be returned in the result
- * @param {string[]} browserAttributes - Browser attributes to be returned in the result
- * @param {string[]} userAttributes - User attributes to be returned in the result
- * @param {object} options - Generic options for Sequelize
+ * @param {object} options
+ * @param {number} options.id - id of TestPlanRun to be retrieved
+ * @param {string[]} options.testPlanRunAttributes - TestPlanRun attributes to be returned in the result
+ * @param {string[]} options.nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
+ * @param {string[]} options.testPlanReportAttributes - TestPlanReport attributes to be returned in the result
+ * @param {string[]} options.testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
+ * @param {string[]} options.testPlanAttributes - TestPlan attributes to be returned in the result
+ * @param {string[]} options.atAttributes - AT attributes to be returned in the result
+ * @param {string[]} options.browserAttributes - Browser attributes to be returned in the result
+ * @param {string[]} options.userAttributes - User attributes to be returned in the result
  * @param {*} options.transaction - Sequelize transaction
  * @returns {Promise<*>}
  */
-const getTestPlanRunById = async (
+const getTestPlanRunById = async ({
+  id,
+  testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
+  testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
+  testPlanAttributes = TEST_PLAN_ATTRIBUTES,
+  atAttributes = AT_ATTRIBUTES,
+  browserAttributes = BROWSER_ATTRIBUTES,
+  userAttributes = USER_ATTRIBUTES,
+  transaction
+}) => {
+  return ModelService.getById(TestPlanRun, {
     id,
-    testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
-    testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
-    atAttributes = AT_ATTRIBUTES,
-    browserAttributes = BROWSER_ATTRIBUTES,
-    userAttributes = USER_ATTRIBUTES,
-    options = {}
-) => {
-    return ModelService.getById(
-        TestPlanRun,
-        id,
-        testPlanRunAttributes,
-        [
-            testPlanReportAssociation(
-                testPlanReportAttributes,
-                nestedTestPlanRunAttributes,
-                testPlanVersionAttributes,
-                atAttributes,
-                browserAttributes,
-                userAttributes
-            ),
-            userAssociation(userAttributes)
-        ],
-        options
-    );
+    attributes: testPlanRunAttributes,
+    include: [
+      testPlanReportAssociation(
+        testPlanReportAttributes,
+        nestedTestPlanRunAttributes,
+        testPlanVersionAttributes,
+        testPlanAttributes,
+        atAttributes,
+        browserAttributes,
+        userAttributes
+      ),
+      userAssociation(userAttributes)
+    ],
+    transaction
+  });
 };
 
 /**
- * @param {string|any} search - use this to combine with {@param filter} to be passed to Sequelize's where clause
- * @param {object} filter - use this define conditions to be passed to Sequelize's where clause
- * @param {string[]} testPlanRunAttributes - TestPlanRun attributes to be returned in the result
- * @param {string[]} nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
- * @param {string[]} testPlanReportAttributes - TestPlanReport attributes to be returned in the result
- * @param {string[]} testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
- * @param {string[]} atAttributes - AT attributes to be returned in the result
- * @param {string[]} browserAttributes - Browser attributes to be returned in the result
- * @param {string[]} userAttributes - User attributes to be returned in the result
- * @param {object} pagination - pagination options for query
- * @param {number} [pagination.page=0] - page to be queried in the pagination result (affected by {@param pagination.enablePagination})
- * @param {number} [pagination.limit=10] - amount of results to be returned per page (affected by {@param pagination.enablePagination})
- * @param {string[][]} [pagination.order=[]] - expects a Sequelize structured input dataset for sorting the Sequelize Model results (NOT affected by {@param pagination.enablePagination}). See {@link https://sequelize.org/v5/manual/querying.html#ordering} and {@example [ [ 'username', 'DESC' ], [..., ...], ... ]}
- * @param {boolean} [pagination.enablePagination=false] - use to enable pagination for a query result as well useful values. Data for all items matching query if not enabled
- * @param {object} options - Generic options for Sequelize
+ * @param {object} options
+ * @param {object} options.where - use this define conditions to be passed to Sequelize's where clause
+ * @param {string[]} options.testPlanRunAttributes - TestPlanRun attributes to be returned in the result
+ * @param {string[]} options.nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
+ * @param {string[]} options.testPlanReportAttributes - TestPlanReport attributes to be returned in the result
+ * @param {string[]} options.testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
+ * @param {string[]} options.testPlanAttributes - TestPlan attributes to be returned in the result
+ * @param {string[]} options.atAttributes - AT attributes to be returned in the result
+ * @param {string[]} options.browserAttributes - Browser attributes to be returned in the result
+ * @param {string[]} options.userAttributes - User attributes to be returned in the result
+ * @param {object} options.pagination - pagination options for query
+ * @param {number} options.pagination.page - page to be queried in the pagination result (affected by {@param pagination.enablePagination})
+ * @param {number} options.pagination.limit - amount of results to be returned per page (affected by {@param pagination.enablePagination})
+ * @param {string[][]} options.pagination.order- expects a Sequelize structured input dataset for sorting the Sequelize Model results (NOT affected by {@param pagination.enablePagination}). See {@link https://sequelize.org/v5/manual/querying.html#ordering} and {@example [ [ 'username', 'DESC' ], [..., ...], ... ]}
+ * @param {boolean} options.pagination.enablePagination - use to enable pagination for a query result as well useful values. Data for all items matching query if not enabled
  * @param {*} options.transaction - Sequelize transaction
  * @returns {Promise<*>}
  */
-const getTestPlanRuns = async (
-    search,
-    filter = {},
-    testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
-    testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
-    atAttributes = AT_ATTRIBUTES,
-    browserAttributes = BROWSER_ATTRIBUTES,
-    userAttributes = USER_ATTRIBUTES,
-    pagination = {},
-    options = {}
-) => {
-    // search and filtering options
-    let where = { ...filter };
-
-    return ModelService.get(
-        TestPlanRun,
-        where,
-        testPlanRunAttributes,
-        [
-            testPlanReportAssociation(
-                testPlanReportAttributes,
-                nestedTestPlanRunAttributes,
-                testPlanVersionAttributes,
-                atAttributes,
-                browserAttributes,
-                userAttributes
-            ),
-            userAssociation(userAttributes)
-        ],
-        pagination,
-        options
-    );
+const getTestPlanRuns = async ({
+  // search, // Nothing to search
+  where = {},
+  testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
+  testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
+  testPlanAttributes = TEST_PLAN_ATTRIBUTES,
+  atAttributes = AT_ATTRIBUTES,
+  browserAttributes = BROWSER_ATTRIBUTES,
+  userAttributes = USER_ATTRIBUTES,
+  pagination = {},
+  transaction
+}) => {
+  // search and filtering options
+  return ModelService.get(TestPlanRun, {
+    where,
+    attributes: testPlanRunAttributes,
+    include: [
+      testPlanReportAssociation(
+        testPlanReportAttributes,
+        nestedTestPlanRunAttributes,
+        testPlanVersionAttributes,
+        testPlanAttributes,
+        atAttributes,
+        browserAttributes,
+        userAttributes
+      ),
+      userAssociation(userAttributes)
+    ],
+    pagination,
+    transaction
+  });
 };
 
 /**
- * @param {object} createParams - values to be used to create the TestPlanRun
- * @param {string[]} testPlanRunAttributes - TestPlanRun attributes to be returned in the result
- * @param {string[]} nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
- * @param {string[]} testPlanReportAttributes - TestPlanReport attributes to be returned in the result
- * @param {string[]} testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
- * @param {string[]} atAttributes - AT attributes to be returned in the result
- * @param {string[]} browserAttributes - Browser attributes to be returned in the result
- * @param {string[]} userAttributes - User attributes to be returned in the result
- * @param {object} options - Generic options for Sequelize
+ * @param {object} options
+ * @param {object} options.values - values to be used to create the TestPlanRun
+ * @param {string[]} options.testPlanRunAttributes - TestPlanRun attributes to be returned in the result
+ * @param {string[]} options.nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
+ * @param {string[]} options.testPlanReportAttributes - TestPlanReport attributes to be returned in the result
+ * @param {string[]} options.testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
+ * @param {string[]} options.testPlanAttributes - TestPlan attributes to be returned in the result
+ * @param {string[]} options.atAttributes - AT attributes to be returned in the result
+ * @param {string[]} options.browserAttributes - Browser attributes to be returned in the result
+ * @param {string[]} options.userAttributes - User attributes to be returned in the result
  * @param {*} options.transaction - Sequelize transaction
  * @returns {Promise<*>}
  */
-const createTestPlanRun = async (
-    { testerUserId, testPlanReportId, testResults = [], isAutomated = false },
-    testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
-    testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
-    atAttributes = AT_ATTRIBUTES,
-    browserAttributes = BROWSER_ATTRIBUTES,
-    userAttributes = USER_ATTRIBUTES,
-    options = {}
-) => {
-    // shouldn't have duplicate entries for a tester unless it's automated
-    if (!isAutomated) {
-        const existingTestPlanRuns = await getTestPlanRuns(
-            '',
-            {
-                testerUserId,
-                testPlanReportId
-            },
-            testPlanRunAttributes,
-            nestedTestPlanRunAttributes,
-            testPlanReportAttributes,
-            testPlanVersionAttributes,
-            atAttributes,
-            browserAttributes,
-            userAttributes,
-            options
-        );
-        if (existingTestPlanRuns.length) return existingTestPlanRuns[0];
-    }
+const createTestPlanRun = async ({
+  values: {
+    testerUserId,
+    testPlanReportId,
+    testResults = [],
+    isAutomated = false,
+    isRerun = false
+  },
+  testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
+  testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
+  testPlanAttributes = TEST_PLAN_ATTRIBUTES,
+  atAttributes = AT_ATTRIBUTES,
+  browserAttributes = BROWSER_ATTRIBUTES,
+  userAttributes = USER_ATTRIBUTES,
+  transaction
+}) => {
+  // shouldn't have duplicate entries for a tester unless it's automated
+  if (!isAutomated) {
+    const existingTestPlanRuns = await getTestPlanRuns({
+      where: {
+        testerUserId,
+        testPlanReportId
+      },
+      testPlanRunAttributes,
+      nestedTestPlanRunAttributes,
+      testPlanReportAttributes,
+      testPlanVersionAttributes,
+      testPlanAttributes,
+      atAttributes,
+      browserAttributes,
+      userAttributes,
+      transaction
+    });
+    if (existingTestPlanRuns.length) return existingTestPlanRuns[0];
+  }
 
-    const testPlanRunResult = await ModelService.create(
-        TestPlanRun,
-        {
-            testerUserId,
-            testPlanReportId,
-            testResults,
-            initiatedByAutomation: isAutomated
-        },
-        options
-    );
-    const { id } = testPlanRunResult;
+  const testPlanRunResult = await ModelService.create(TestPlanRun, {
+    values: {
+      testerUserId,
+      testPlanReportId,
+      testResults,
+      initiatedByAutomation: isAutomated,
+      isRerun
+    },
+    transaction
+  });
+  const { id } = testPlanRunResult;
 
-    // to ensure the structure being returned matches what we expect for simple queries and can be controlled
-    return await ModelService.getById(
-        TestPlanRun,
-        id,
-        testPlanRunAttributes,
-        [
-            testPlanReportAssociation(
-                testPlanReportAttributes,
-                nestedTestPlanRunAttributes,
-                testPlanVersionAttributes,
-                atAttributes,
-                browserAttributes,
-                userAttributes
-            ),
-            userAssociation(userAttributes)
-        ],
-        options
-    );
-};
-
-/**
- * @param {number} id - id of the TestPlanRun record to be updated
- * @param {object} updateParams - values to be used to update columns for the record being referenced for {@param id}
- * @param {string[]} testPlanRunAttributes - TestPlanRun attributes to be returned in the result
- * @param {string[]} nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
- * @param {string[]} testPlanReportAttributes - TestPlanReport attributes to be returned in the result
- * @param {string[]} testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
- * @param {string[]} atAttributes - AT attributes to be returned in the result
- * @param {string[]} browserAttributes - Browser attributes to be returned in the result
- * @param {string[]} userAttributes - User attributes to be returned in the result
- * @param {object} options - Generic options for Sequelize
- * @param {*} options.transaction - Sequelize transaction
- * @returns {Promise<*>}
- */
-const updateTestPlanRun = async (
+  // to ensure the structure being returned matches what we expect for simple queries and can be controlled
+  return ModelService.getById(TestPlanRun, {
     id,
-    { testerUserId, testResults },
-    testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
-    testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
-    testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
-    atAttributes = AT_ATTRIBUTES,
-    browserAttributes = BROWSER_ATTRIBUTES,
-    userAttributes = USER_ATTRIBUTES,
-    options = {}
-) => {
-    await ModelService.update(
-        TestPlanRun,
-        { id },
-        { testResults, testerUserId }
-    );
-    return await ModelService.getById(
-        TestPlanRun,
-        id,
-        testPlanRunAttributes,
-        [
-            testPlanReportAssociation(
-                testPlanReportAttributes,
-                nestedTestPlanRunAttributes,
-                testPlanVersionAttributes,
-                atAttributes,
-                browserAttributes,
-                userAttributes
-            ),
-            userAssociation(userAttributes)
-        ],
-        options
-    );
+    attributes: testPlanRunAttributes,
+    include: [
+      testPlanReportAssociation(
+        testPlanReportAttributes,
+        nestedTestPlanRunAttributes,
+        testPlanVersionAttributes,
+        testPlanAttributes,
+        atAttributes,
+        browserAttributes,
+        userAttributes
+      ),
+      userAssociation(userAttributes)
+    ],
+    transaction
+  });
 };
 
 /**
- * @param {number} id - id of the TestPlanRun record to be removed
- * @param {object} deleteOptions - Sequelize specific deletion options that could be passed
+ * @param {object} options
+ * @param {number} options.id - id of the TestPlanRun record to be updated
+ * @param {object} options.values - values to be used to update columns for the record being referenced for {@param id}
+ * @param {string[]} options.testPlanRunAttributes - TestPlanRun attributes to be returned in the result
+ * @param {string[]} options.nestedTestPlanRunAttributes - TestPlanRun attributes associated to the TestPlanReport model to be returned
+ * @param {string[]} options.testPlanReportAttributes - TestPlanReport attributes to be returned in the result
+ * @param {string[]} options.testPlanVersionAttributes - TestPlanVersion attributes to be returned in the result
+ * @param {string[]} options.testPlanAttributes - TestPlan attributes to be returned in the result
+ * @param {string[]} options.atAttributes - AT attributes to be returned in the result
+ * @param {string[]} options.browserAttributes - Browser attributes to be returned in the result
+ * @param {string[]} options.userAttributes - User attributes to be returned in the result
+ * @param {*} options.transaction - Sequelize transaction
+ * @returns {Promise<*>}
+ */
+const updateTestPlanRunById = async ({
+  id,
+  values: { testerUserId, testResults, isPrimary, isRerun },
+  testPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  nestedTestPlanRunAttributes = TEST_PLAN_RUN_ATTRIBUTES,
+  testPlanReportAttributes = TEST_PLAN_REPORT_ATTRIBUTES,
+  testPlanVersionAttributes = TEST_PLAN_VERSION_ATTRIBUTES,
+  testPlanAttributes = TEST_PLAN_ATTRIBUTES,
+  atAttributes = AT_ATTRIBUTES,
+  browserAttributes = BROWSER_ATTRIBUTES,
+  userAttributes = USER_ATTRIBUTES,
+  transaction
+}) => {
+  await ModelService.update(TestPlanRun, {
+    where: { id },
+    values: { testResults, testerUserId, isPrimary, isRerun },
+    transaction
+  });
+  return ModelService.getById(TestPlanRun, {
+    id,
+    attributes: testPlanRunAttributes,
+    include: [
+      testPlanReportAssociation(
+        testPlanReportAttributes,
+        nestedTestPlanRunAttributes,
+        testPlanVersionAttributes,
+        testPlanAttributes,
+        atAttributes,
+        browserAttributes,
+        userAttributes
+      ),
+      userAssociation(userAttributes)
+    ],
+    transaction
+  });
+};
+
+/**
+ * @param {object} options
+ * @param {number} options.id - id of the TestPlanRun record to be removed
+ * @param {boolean} options.truncate - Sequelize specific deletion options that could be passed
+ * @param {*} options.transaction - Sequelize transaction
  * @returns {Promise<boolean>}
  */
-const removeTestPlanRun = async (id, deleteOptions = { truncate: false }) => {
-    return await ModelService.removeById(TestPlanRun, id, deleteOptions);
+const removeTestPlanRunById = async ({ id, truncate = false, transaction }) => {
+  return ModelService.removeById(TestPlanRun, { id, truncate, transaction });
 };
 
 /**
- * @param {number} queryParams - conditions to be passed to Sequelize's where clause
- * @param {object} deleteOptions - Sequelize-specific deletion options
+ * @param {number} where - conditions to be passed to Sequelize's where clause
+ * @param {boolean} options.truncate - Sequelize specific deletion options that could be passed
+ * @param {*} options.transaction - Sequelize transaction
  * @returns {Promise<boolean>}
  */
-const removeTestPlanRunByQuery = async (
-    { testerUserId, testPlanReportId },
-    deleteOptions = { truncate: false }
-) => {
-    const deleteWhere =
-        testerUserId === undefined
-            ? { testPlanReportId }
-            : { testPlanReportId, testerUserId };
-    return await ModelService.removeByQuery(
-        TestPlanRun,
-        deleteWhere,
-        deleteOptions
-    );
+const removeTestPlanRunByQuery = async ({
+  where: { testerUserId, testPlanReportId },
+  truncate = false,
+  transaction
+}) => {
+  const deleteWhere =
+    testerUserId === undefined
+      ? { testPlanReportId }
+      : { testPlanReportId, testerUserId };
+  return ModelService.removeByQuery(TestPlanRun, {
+    where: deleteWhere,
+    truncate,
+    transaction
+  });
 };
 
 /**
- * @param {number} queryParams - conditions to be passed to Sequelize's where clause
+ * @param {object} options
+ * @param {number} options.where - conditions to be passed to Sequelize's where clause
+ * @param {*} options.transaction - Sequelize transaction
  * @returns {Promise<boolean>}
  */
 const removeTestPlanRunResultsByQuery = async ({
-    testerUserId,
-    testPlanReportId
+  where: { testerUserId, testPlanReportId },
+  transaction
 }) => {
-    return await ModelService.update(
-        TestPlanRun,
-        { testerUserId, testPlanReportId },
-        { testResults: [] }
-    );
+  return ModelService.update(TestPlanRun, {
+    where: { testerUserId, testPlanReportId },
+    values: { testResults: [] },
+    transaction
+  });
 };
 
 /**
  * Allows you to check if a given AtVersion is in use by any test results.
  * @param {number} atVersionId - An AT version ID
+ * @param {object} options
+ * @param {*} options.transaction - Sequelize transaction
  * @returns
  */
-const getTestResultsUsingAtVersion = async atVersionId => {
-    const [results] = await sequelize.query(
-        `
+const getTestResultsUsingAtVersion = async (atVersionId, { transaction }) => {
+  const [results] = await sequelize.query(
+    `
             WITH "testPlanRunTestResult" AS (
                 SELECT
                     id,
@@ -385,22 +422,62 @@ const getTestResultsUsingAtVersion = async atVersionId => {
             FROM "testPlanRunTestResult"
             WHERE "testResult" ->> 'atVersionId' = ?
         `,
-        { replacements: [atVersionId] }
-    );
+    { replacements: [atVersionId], transaction }
+  );
 
-    return results;
+  return results;
+};
+
+const getKeyMetrics = async () => {
+  const [[result]] = await sequelize.query(`
+WITH report1 AS (
+    SELECT 
+      COUNT(DISTINCT CONCAT(v."directory", test->>'title')) AS "testsCount",
+      COUNT(DISTINCT v."directory") AS "suitesCount"
+    FROM
+      "TestPlanVersion" v
+      CROSS JOIN LATERAL jsonb_array_elements(v."tests") AS test
+),
+report2 AS (
+  SELECT
+      COUNT(assertions->'passed')::int as "verdictsCount",
+      COUNT(DISTINCT scenarios->>'scenarioId')::int as "commandsCount",
+      COUNT(DISTINCT run."testerUserId")::int as "contributorsCount",
+      SUM(CASE WHEN (DATE(results->>'completedAt') >= CURRENT_DATE - INTERVAL '90 days') THEN 1 ELSE 0 END)::int as "verdictsLast90Count"
+  FROM 
+      "TestPlanRun" run
+      CROSS JOIN LATERAL jsonb_array_elements(run."testResults") AS results
+      CROSS JOIN LATERAL jsonb_array_elements(results->'scenarioResults') AS scenarios
+      CROSS JOIN LATERAL jsonb_array_elements(scenarios->'assertionResults') AS assertions
+      LEFT OUTER JOIN "User" u ON run."testerUserId" = u."id"
+  WHERE
+      assertions->'passed' IS NOT NULL
+      AND assertions->>'passed' <> ''
+      AND NOT u."isBot"
+)
+SELECT
+  (EXTRACT(EPOCH from NOW()) * 1000)::bigint as date,
+  report1.*, report2.*
+  FROM report1, report2
+
+;
+    `);
+  // convert the date to a real "number"
+  result.date = parseInt(result.date, 10);
+  return result;
 };
 
 module.exports = {
-    // TestPlanRun
-    getTestPlanRunById,
-    getTestPlanRuns,
-    createTestPlanRun,
-    updateTestPlanRun,
-    removeTestPlanRun,
-    removeTestPlanRunByQuery,
-    removeTestPlanRunResultsByQuery,
+  // TestPlanRun
+  getTestPlanRunById,
+  getTestPlanRuns,
+  createTestPlanRun,
+  updateTestPlanRunById,
+  removeTestPlanRunById,
+  removeTestPlanRunByQuery,
+  removeTestPlanRunResultsByQuery,
 
-    // Custom functions
-    getTestResultsUsingAtVersion
+  // Custom functions
+  getTestResultsUsingAtVersion,
+  getKeyMetrics
 };

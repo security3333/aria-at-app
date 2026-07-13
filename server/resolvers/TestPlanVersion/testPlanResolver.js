@@ -1,31 +1,30 @@
-const {
-    getTestPlanById
-} = require('../../models/services/TestPlanVersionService');
+const { getTestPlanById } = require('../../models/services/TestPlanService');
 
-const testPlanResolver = async (testPlanVersion, args, context, info) => {
-    const requestedFields =
-        info?.fieldNodes[0] &&
-        info.fieldNodes[0].selectionSet.selections.map(
-            selection => selection.name.value
-        );
-    const includeLatest = !!requestedFields?.includes('latestTestPlanVersion');
+const testPlanResolver = async (testPlanVersion, _, context, info) => {
+  const { transaction } = context;
 
-    let latestTestPlanVersion = { latestTestPlanVersion: null };
+  const requestedFields =
+    info?.fieldNodes[0] &&
+    info.fieldNodes[0].selectionSet.selections.map(
+      selection => selection.name.value
+    );
+  const includeLatest = !!requestedFields?.includes('latestTestPlanVersion');
 
-    if (includeLatest) {
-        latestTestPlanVersion = await getTestPlanById(
-            testPlanVersion.directory,
-            {
-                includeTestPlanVersions: false
-            }
-        );
-    }
+  let latestTestPlanVersion = { latestTestPlanVersion: null };
 
-    return {
-        id: testPlanVersion.directory,
-        directory: testPlanVersion.directory,
-        latestTestPlanVersion: latestTestPlanVersion.latestTestPlanVersion
-    };
+  if (includeLatest) {
+    latestTestPlanVersion = await getTestPlanById({
+      id: testPlanVersion.directory,
+      testPlanVersionAttributes: [],
+      transaction
+    });
+  }
+
+  return {
+    id: testPlanVersion.directory,
+    directory: testPlanVersion.directory,
+    latestTestPlanVersion: latestTestPlanVersion.latestTestPlanVersion
+  };
 };
 
 module.exports = testPlanResolver;

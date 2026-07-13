@@ -1,24 +1,27 @@
 const { AuthenticationError } = require('apollo-server');
 const {
-    findOrCreateBrowserVersion
+  findOrCreateBrowserVersion
 } = require('../../models/services/BrowserService');
 
 const findOrCreateBrowserVersionResolver = async (
-    { parentContext: { id: browserId } },
-    { input: { name } },
-    { user }
+  { parentContext: { id: browserId } },
+  { input: { name } },
+  context
 ) => {
-    if (
-        !user?.roles.find(
-            role => role.name === 'ADMIN' || role.name === 'TESTER'
-        )
-    ) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    let version = await findOrCreateBrowserVersion({ browserId, name });
+  if (
+    !user?.roles.find(role => role.name === 'ADMIN' || role.name === 'TESTER')
+  ) {
+    throw new AuthenticationError();
+  }
 
-    return version;
+  let version = await findOrCreateBrowserVersion({
+    where: { browserId, name },
+    transaction
+  });
+
+  return version;
 };
 
 module.exports = findOrCreateBrowserVersionResolver;

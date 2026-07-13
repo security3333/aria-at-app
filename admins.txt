@@ -1,0 +1,13 @@
+# Allow users with the following GitHub usernames to sign in as admins.
+# One username per line.
+
+mfairchild365
+gnarf
+jugglinmike
+sinabahram
+jscholes
+howard-e
+mcking65
+stalgiag
+IsaDC
+ChrisC

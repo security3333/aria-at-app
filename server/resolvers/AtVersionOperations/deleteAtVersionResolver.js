@@ -1,62 +1,72 @@
 const { AuthenticationError } = require('apollo-server');
 const { uniq: unique } = require('lodash');
-const { removeAtVersionById } = require('../../models/services/AtService');
 const {
-    getTestResultsUsingAtVersion,
-    getTestPlanRunById
+  removeAtVersionById
+} = require('../../models/services/AtVersionService');
+const {
+  getTestResultsUsingAtVersion,
+  getTestPlanRunById
 } = require('../../models/services/TestPlanRunService');
 const populateData = require('../../services/PopulatedData/populateData');
 
 const deleteAtVersionResolver = async (
-    { parentContext: { id: atVersionId } },
-    _,
-    context
+  { parentContext: { id: atVersionId } },
+  _,
+  context
 ) => {
-    const { user } = context;
-    if (!user?.roles.find(role => role.name === 'ADMIN')) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    const resultIds = await getTestResultsUsingAtVersion(atVersionId);
+  if (!user?.roles.find(role => role.name === 'ADMIN')) {
+    throw new AuthenticationError();
+  }
 
-    if (!resultIds.length) {
-        await removeAtVersionById(atVersionId);
-        return { isDeleted: true };
-    }
+  const resultIds = await getTestResultsUsingAtVersion(atVersionId, {
+    transaction
+  });
 
-    const populatedTestResults = populateTestResults(resultIds, context);
+  if (!resultIds.length) {
+    await removeAtVersionById({ id: atVersionId, transaction });
+    return { isDeleted: true };
+  }
 
-    return {
-        isDeleted: false,
-        failedDueToTestResults: populatedTestResults
-    };
+  const populatedTestResults = populateTestResults(resultIds, context);
+
+  return {
+    isDeleted: false,
+    failedDueToTestResults: populatedTestResults
+  };
 };
 
-const populateTestResults = async resultIds => {
-    // Limits the number of queries that will be made for this endpoint
-    const queryLimit = 10;
+const populateTestResults = async (resultIds, context) => {
+  const { transaction } = context;
 
-    const testPlanRunIds = unique(
-        resultIds.map(({ testPlanRunId }) => testPlanRunId)
-    ).slice(0, queryLimit);
+  // Limits the number of queries that will be made for this endpoint
+  const queryLimit = 10;
 
-    const preloadedTestPlanRunsById = {};
-    await Promise.all(
-        testPlanRunIds.map(async testPlanRunId => {
-            const data = await getTestPlanRunById(testPlanRunId);
-            preloadedTestPlanRunsById[testPlanRunId] = data;
-        })
-    );
+  const testPlanRunIds = unique(
+    resultIds.map(({ testPlanRunId }) => testPlanRunId)
+  ).slice(0, queryLimit);
 
-    return Promise.all(
-        resultIds.map(({ testResultId, testPlanRunId }) => {
-            const testPlanRun = preloadedTestPlanRunsById[testPlanRunId];
-            return populateData(
-                { testResultId },
-                { preloaded: { testPlanRun } }
-            );
-        })
-    );
+  const preloadedTestPlanRunsById = {};
+  await Promise.all(
+    testPlanRunIds.map(async testPlanRunId => {
+      const data = await getTestPlanRunById({
+        id: testPlanRunId,
+        transaction
+      });
+      preloadedTestPlanRunsById[testPlanRunId] = data;
+    })
+  );
+
+  return Promise.all(
+    resultIds.map(({ testResultId, testPlanRunId }) => {
+      const testPlanRun = preloadedTestPlanRunsById[testPlanRunId];
+      return populateData(
+        { testResultId },
+        { preloaded: { testPlanRun }, context }
+      );
+    })
+  );
 };
 
 module.exports = deleteAtVersionResolver;

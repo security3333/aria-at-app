@@ -1,29 +1,34 @@
 /**
  * Takes the GraphQL `me` object to form a simplified auth object
- * @param {object} data
+ * @param {object} user
  *        auth object returned from GraphQL for currently logged in user.
- * @param {number|string} data.id
+ * @param {number|string} user.id
  *        currently logged in user's identifier (ID in GraphQL can be number or
  *        string)
- * @param {string} data.username - currently logged in user's username
- * @param {string[]} data.roles - currently logged in user's assigned roles
+ * @param {string} user.username - currently logged in user's username
+ * @param {string[]} user.roles - currently logged in user's assigned roles
+ * @param {object | null} user.company - currently logged in user's assigned company if any
  * @returns {Auth} - evaluated auth object
  */
-export const evaluateAuth = (data = {}) => {
-    const roles = data.roles || [];
+export const evaluateAuth = user => {
+  if (!user) user = {};
 
-    return {
-        // calculated booleans
-        isAdmin: roles.includes('ADMIN'),
-        isTester: roles.includes('TESTER'),
-        isVendor: roles.includes('VENDOR'),
-        isSignedIn: !!data.username,
+  let roles = user.roles ?? [];
+  let company = user?.company ?? null;
 
-        // user object values
-        id: data.id || null,
-        username: data.username || null,
-        roles
-    };
+  return {
+    // calculated booleans
+    isAdmin: roles.includes('ADMIN'),
+    isTester: roles.includes('TESTER'),
+    isVendor: roles.includes('VENDOR'),
+    isSignedIn: !!user.username,
+
+    // user object values
+    id: user.id ?? null,
+    username: user.username ?? null,
+    roles,
+    company
+  };
 };
 
 /**

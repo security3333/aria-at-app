@@ -1,140 +1,121 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
-import {
-    COLLECTION_JOB_STATUS_BY_TEST_PLAN_RUN_ID_QUERY,
-    TEST_PLAN_RUNS_TEST_RESULTS_QUERY
-} from './queries';
-import { useLazyQuery, useQuery } from '@apollo/client';
-import styled from '@emotion/styled';
-import ReportStatusDot from '../common/ReportStatusDot';
-import { isBot } from '../../utils/automation';
+import clsx from 'clsx';
+import { TEST_PLAN_RUNS_TEST_RESULTS_QUERY } from './queries';
+import { useQuery } from '@apollo/client';
+import ReportStatusDot, { REPORT_STATUSES } from '../common/ReportStatusDot';
+import styles from './BotRunTestStatusList.module.css';
 
-const BotRunTestStatusUnorderedList = styled.ul`
-    list-style-type: none;
-    background-color: #f6f8fa;
-    font-size: 0.9rem !important;
-    padding: 0.5rem 0;
-    margin: 0.5rem 0;
-    white-space: nowrap;
-`;
+/**
+ * Generate a string describing the status of some number of "Tests" where the
+ * word "Test" is pluralized appropriately and qualified with the provided
+ * status. As a single primitive string value, the output of this utility
+ * function can be rendered into the document without interstitial space
+ * characters which produces unnatural speech in some screen readers:
+ *
+ * https://github.com/w3c/aria-at-app/issues/872
+ *
+ * @param {number} count the integer number of tests being described
+ * @param {string} status the status of the tests being described
+ *
+ * @returns {string} the pluralized text
+ */
+const testCountString = (count, status) =>
+  `${count} Test${count === 1 ? '' : 's'} ${status}`;
 
-const BotRunTestStatusList = ({ testPlanReportId, runnableTestsLength }) => {
-    const {
-        data: testPlanRunsQueryResult,
-        startPolling,
-        stopPolling
-    } = useQuery(TEST_PLAN_RUNS_TEST_RESULTS_QUERY, {
-        variables: { testPlanReportId },
-        fetchPolicy: 'cache-and-network',
-        pollInterval: 2000
-    });
+const pollInterval = 2000;
 
-    const [getCollectionJobStatus, { data: collectionJobStatusQueryResult }] =
-        useLazyQuery(COLLECTION_JOB_STATUS_BY_TEST_PLAN_RUN_ID_QUERY, {
-            fetchPolicy: 'cache-and-network'
-        });
+const BotRunTestStatusList = ({ testPlanReportId }) => {
+  const {
+    data: testPlanRunsQueryResult,
+    startPolling,
+    stopPolling
+  } = useQuery(TEST_PLAN_RUNS_TEST_RESULTS_QUERY, {
+    variables: { testPlanReportId },
+    fetchPolicy: 'cache-and-network',
+    nextFetchPolicy: 'cache-first',
+    pollInterval
+  });
 
-    const [collectedData, setCollectedData] = useState([]);
-    const requestedTestRunIds = useRef(new Set());
-
-    const botTestPlanRuns = useMemo(() => {
-        if (!testPlanRunsQueryResult?.testPlanRuns) {
-            return [];
-        }
-        return testPlanRunsQueryResult.testPlanRuns.filter(testPlanRun =>
-            isBot(testPlanRun.tester)
-        );
-    }, [testPlanRunsQueryResult?.testPlanRuns]);
-
-    useEffect(() => {
-        const ids = botTestPlanRuns.map(run => run.id);
-        for (const id of ids) {
-            if (!requestedTestRunIds.current.has(id)) {
-                requestedTestRunIds.current.add(id);
-                getCollectionJobStatus({
-                    variables: { testPlanRunId: id }
-                });
+  const { COMPLETED, ERROR, RUNNING, CANCELLED, QUEUED } = useMemo(() => {
+    const counter = {
+      COMPLETED: 0,
+      ERROR: 0,
+      RUNNING: 0,
+      CANCELLED: 0,
+      QUEUED: 0
+    };
+    let anyPossibleUpdates = false;
+    if (testPlanRunsQueryResult?.testPlanRuns) {
+      for (const {
+        collectionJob,
+        tester
+      } of testPlanRunsQueryResult.testPlanRuns) {
+        if (collectionJob?.testStatus && tester?.isBot) {
+          for (const { status } of collectionJob.testStatus) {
+            counter[status]++;
+            if (status === 'QUEUED' || status === 'RUNNING') {
+              anyPossibleUpdates = true;
             }
+          }
         }
-    }, [botTestPlanRuns]);
-
-    useEffect(() => {
-        if (collectionJobStatusQueryResult?.collectionJobByTestPlanRunId) {
-            const { status } =
-                collectionJobStatusQueryResult.collectionJobByTestPlanRunId;
-            setCollectedData(prev => [...prev, status]);
-        }
-    }, [collectionJobStatusQueryResult?.collectionJobByTestPlanRunId]);
-
-    const [numTestsCompleted, numTestsQueued, numTestsCancelled] =
-        useMemo(() => {
-            const res = [0, 0, 0];
-            if (
-                botTestPlanRuns &&
-                botTestPlanRuns.length &&
-                collectedData.length === botTestPlanRuns.length
-            ) {
-                for (let i = 0; i < botTestPlanRuns.length; i++) {
-                    const status = collectedData[i];
-                    res[0] += botTestPlanRuns[i].testResults.length;
-                    switch (status) {
-                        case 'COMPLETED':
-                        case 'RUNNING':
-                        case 'QUEUED':
-                            res[1] +=
-                                runnableTestsLength -
-                                botTestPlanRuns[i].testResults.length;
-                            break;
-                        case 'CANCELLED':
-                            res[2] +=
-                                runnableTestsLength -
-                                botTestPlanRuns[i].testResults.length;
-                            break;
-                        default:
-                            break;
-                    }
-                }
-                if (
-                    res[0] + res[2] ===
-                    runnableTestsLength * botTestPlanRuns.length
-                ) {
-                    stopPolling();
-                }
-            }
-            return res;
-        }, [testPlanRunsQueryResult, collectedData, stopPolling, startPolling]);
-
-    if (
-        !botTestPlanRuns ||
-        botTestPlanRuns.length === 0 ||
-        !collectedData ||
-        !(collectedData.length === botTestPlanRuns.length)
-    ) {
-        return null;
+      }
+      // it's possible that we got incomplete data on first fetch and
+      // stopped the polling, so restart the polling if we detect any
+      // possible future updates, otherwise stop.
+      if (anyPossibleUpdates) {
+        startPolling(pollInterval);
+      } else {
+        stopPolling();
+      }
     }
-    return (
-        <BotRunTestStatusUnorderedList className="text-secondary fs-6">
-            <li className="m-2">
-                <ReportStatusDot className="tests-complete" />
-                {numTestsCompleted} Test{numTestsCompleted === 1 ? '' : 's'}{' '}
-                Completed
-            </li>
-            <li className="m-2">
-                <ReportStatusDot className="tests-queued" />
-                {numTestsQueued} Test{numTestsQueued === 1 ? '' : 's'} Queued
-            </li>
-            <li className="m-2">
-                <ReportStatusDot className="tests-cancelled" />
-                {numTestsCancelled} Test{numTestsCancelled === 1 ? '' : 's'}{' '}
-                Cancelled
-            </li>
-        </BotRunTestStatusUnorderedList>
-    );
+    return counter;
+  }, [testPlanRunsQueryResult, stopPolling, startPolling]);
+
+  if (
+    !testPlanRunsQueryResult ||
+    testPlanRunsQueryResult.testPlanRuns.length === 0
+  ) {
+    return null;
+  }
+
+  return (
+    <div className={clsx(styles.botRunTestContainer, 'text-secondary')}>
+      <div>Bot Status:</div>
+      <ul>
+        {RUNNING > 0 && (
+          <li>
+            <ReportStatusDot status={REPORT_STATUSES.TESTS_RUNNING} />
+            {testCountString(RUNNING, 'Running')}
+          </li>
+        )}
+        {ERROR > 0 && (
+          <li>
+            <ReportStatusDot status={REPORT_STATUSES.TESTS_ERROR} />
+            {testCountString(ERROR, 'Error')}
+          </li>
+        )}
+        <li>
+          <ReportStatusDot status={REPORT_STATUSES.TESTS_COMPLETE} />
+          {testCountString(COMPLETED, 'Executed')}
+        </li>
+        <li>
+          <ReportStatusDot status={REPORT_STATUSES.TESTS_QUEUED} />
+          {testCountString(QUEUED, 'Queued')}
+        </li>
+        {CANCELLED > 0 && (
+          <li>
+            <ReportStatusDot status={REPORT_STATUSES.TESTS_CANCELLED} />
+            {testCountString(CANCELLED, 'Cancelled')}
+          </li>
+        )}
+      </ul>
+    </div>
+  );
 };
 
 BotRunTestStatusList.propTypes = {
-    testPlanReportId: PropTypes.string.isRequired,
-    runnableTestsLength: PropTypes.number.isRequired
+  testPlanReportId: PropTypes.string.isRequired
 };
 
 export default BotRunTestStatusList;

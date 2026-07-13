@@ -1,5 +1,9 @@
-const mutateTestResultResolver = (_, { id }) => {
-    return { parentContext: { id } };
+const mutateTestResultResolver = (
+  _,
+  { id },
+  context // eslint-disable-line no-unused-vars
+) => {
+  return { parentContext: { id } };
 };
 
 module.exports = mutateTestResultResolver;

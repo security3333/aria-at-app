@@ -1,0 +1,230 @@
+.test-renderer-container {
+  width: 100%;
+  border: black solid 2px;
+  border-radius: var(--4px);
+  padding: var(--16px);
+  font-size: var(--14px);
+}
+
+section.error-section {
+  &.hidden {
+    display: none;
+  }
+
+  &.visible {
+    display: block;
+  }
+}
+
+h2.instructions-heading {
+  margin-top: 0;
+}
+
+p.description-text {
+  > textarea {
+    width: 100%;
+  }
+}
+
+div.output-text-container {
+  > textarea {
+    width: 100%;
+    height: 3.5rem;
+
+    &.error-state {
+      border-color: var(--report-status-error);
+      box-shadow: 0 0 0 0.2rem rgba(206, 27, 76, 0.25);
+    }
+  }
+}
+
+.historical-output {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background-color: var(--bg-lighter-gray);
+  border-radius: var(--4px);
+  border-left: 4px solid var(--primary-color);
+
+  p {
+    margin: 0 0 0.5rem 0;
+    font-weight: var(--font-weight-medium);
+  }
+
+  blockquote {
+    margin: 0;
+    padding: 0.5rem;
+    background-color: white;
+    border-radius: var(--4px);
+    border: 1px solid var(--border-gray);
+    font-family: monospace;
+    white-space: pre-wrap;
+  }
+}
+
+.error-message {
+  margin-top: 0.25rem;
+  color: var(--report-status-error);
+  font-size: var(--14px);
+  font-weight: var(--font-weight-medium);
+}
+
+.no-output-checkbox {
+  display: inline-block;
+  float: right;
+  color: inherit;
+
+  > input {
+    cursor: pointer;
+    margin-right: 4px;
+  }
+
+  &.disabled {
+    color: var(--disabled-color);
+
+    > input {
+      cursor: not-allowed;
+    }
+  }
+}
+
+fieldset.test-renderer-fieldset {
+  display: block;
+  margin-inline-start: var(--2px);
+  margin-inline-end: var(--2px);
+  padding-block-start: var(--4px);
+  padding-inline-start: var(--10px);
+  padding-inline-end: var(--10px);
+  padding-block-end: var(--10px);
+
+  min-inline-size: min-content;
+
+  border-width: 2px;
+  border-style: groove;
+  border-color: threedface;
+  border-image: initial;
+
+  &.incomplete-fieldset {
+    border-color: var(--report-status-error);
+  }
+
+  &:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+
+  > legend {
+    display: block;
+
+    float: inherit;
+    width: auto;
+    margin: 0;
+    font-size: initial;
+
+    padding-inline-start: var(--2px);
+    padding-inline-end: var(--2px);
+    border-width: initial;
+    border-style: none;
+    border-color: initial;
+    border-image: initial;
+  }
+
+  > div {
+    > input[type='radio'] {
+      margin: 0 var(--6px) 0 0;
+      vertical-align: middle;
+    }
+
+    > input[type='checkbox'] {
+      margin: 0 var(--6px) 0 0;
+      vertical-align: middle;
+    }
+  }
+
+  &.problem-select {
+    margin-top: var(--14px);
+    margin-left: var(--14px);
+
+    > input[type='checkbox'] {
+      margin: 0 var(--6px) 0 0;
+      vertical-align: middle;
+    }
+  }
+}
+
+span.test-renderer-feedback {
+  &.required:not(.highlight-required) {
+    display: none;
+  }
+
+  &.required.highlight-required {
+    color: var(--report-status-error);
+    font-weight: var(--font-weight-medium);
+
+    &.space {
+      margin-left: var(--4px);
+    }
+  }
+
+  &.off-screen {
+    position: absolute !important;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    white-space: nowrap;
+  }
+}
+
+div.problem-option-container {
+  &.enabled {
+    margin-bottom: var(--16px);
+  }
+}
+
+label {
+  display: inline-block;
+
+  &.negative-side-effects-label {
+    width: 100%;
+    margin-bottom: var(--4px);
+
+    > select,
+    > input[type='text'] {
+      min-width: 7.5rem;
+      width: 50%;
+      height: var(--26px);
+      margin-left: var(--4px);
+    }
+
+    > input[type='checkbox'] {
+      margin-right: var(--4px);
+    }
+
+    &.off-screen {
+      position: absolute !important;
+      height: 1px;
+      width: 1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
+    }
+  }
+
+  &.untestable-label {
+    margin-bottom: var(--8px);
+    position: relative;
+
+    input {
+      margin-right: var(--4px);
+    }
+  }
+
+  &.assertions-label {
+    margin-bottom: var(--8px);
+    margin-right: var(--8px);
+
+    input {
+      margin-right: var(--4px);
+    }
+  }
+}

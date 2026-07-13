@@ -1,15 +1,21 @@
 const {
-    getUniqueAtVersionsForReport
-} = require('../../models/services/AtService');
+  getUniqueAtVersionsForReport
+} = require('../../models/services/AtVersionService');
 
-const atVersionsResolver = async testPlanReport => {
-    const results = await getUniqueAtVersionsForReport(testPlanReport.id);
+const atVersionsResolver = async (testPlanReport, _, context) => {
+  const { transaction } = context;
 
-    return results.map(({ atVersionId, name, releasedAt }) => ({
-        id: atVersionId,
-        name,
-        releasedAt
-    }));
+  const results = await getUniqueAtVersionsForReport(testPlanReport.id, {
+    transaction
+  });
+
+  return results.map(
+    ({ atVersionId: id, atVersionName: name, releasedAt }) => ({
+      id,
+      name,
+      releasedAt
+    })
+  );
 };
 
 module.exports = atVersionsResolver;

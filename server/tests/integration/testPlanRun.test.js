@@ -15,36 +15,40 @@ let assertionResultId1;
 let assertionResultId2;
 let assertionResultId3;
 
-const getTestPlanVersionId = async (testFormatVersion = 1) => {
-    const queryResult = await query(gql`
-        query {
-            testPlanVersions {
-                id
-                title
-                metadata
-            }
+const getTestPlanVersionId = async ({ testFormatVersion = 1, transaction }) => {
+  const queryResult = await query(
+    gql`
+      query {
+        testPlanVersions {
+          id
+          title
+          metadata
         }
-    `);
-    testPlanVersionId = queryResult.testPlanVersions.find(
-        each =>
-            each.title === 'Checkbox Example (Two State)' &&
-            (!each.metadata.testFormatVersion ||
-                each.metadata.testFormatVersion === testFormatVersion)
-    ).id;
+      }
+    `,
+    { transaction }
+  );
+  testPlanVersionId = queryResult.testPlanVersions.find(
+    each =>
+      each.title === 'Checkbox Example (Two State)' &&
+      (!each.metadata.testFormatVersion ||
+        each.metadata.testFormatVersion === testFormatVersion)
+  ).id;
 };
 
-const prepopulateTestPlanReport = async () => {
-    if (!testPlanVersionId) await getTestPlanVersionId();
-    const mutationResult = await mutate(gql`
-        mutation {
-            findOrCreateTestPlanReport(
-                input: {
-                    testPlanVersionId: ${testPlanVersionId}
-                    atId: 1
-                    browserId: 1
-                }
-            ) {
-                populatedData {
+const prepopulateTestPlanReport = async ({ transaction }) => {
+  if (!testPlanVersionId) await getTestPlanVersionId({ transaction });
+  const mutationResult = await mutate(
+    gql`
+            mutation {
+                createTestPlanReport(
+                    input: {
+                        testPlanVersionId: ${testPlanVersionId}
+                        atId: 1
+                        minimumAtVersionId: 1
+                        browserId: 1
+                    }
+                ) {
                     testPlanReport {
                         id
                         runnableTests {
@@ -53,239 +57,311 @@ const prepopulateTestPlanReport = async () => {
                     }
                 }
             }
-        }
-    `);
-    const { testPlanReport } =
-        mutationResult.findOrCreateTestPlanReport.populatedData;
-    testPlanReportId = testPlanReport.id;
-    testId = testPlanReport.runnableTests[1].id;
+        `,
+    { transaction }
+  );
+  const { testPlanReport } = mutationResult.createTestPlanReport;
+  testPlanReportId = testPlanReport.id;
+  testId = testPlanReport.runnableTests[1].id;
 };
 
-const prepopulateTestPlanRun = async () => {
-    const mutationResult = await mutate(gql`
-        mutation {
-            testPlanReport(id: ${testPlanReportId}) {
-                assignTester(userId: 1) {
-                    testPlanRun {
-                        id
+const prepopulateTestPlanRun = async ({ transaction }) => {
+  const mutationResult = await mutate(
+    gql`
+            mutation {
+                testPlanReport(id: ${testPlanReportId}) {
+                    assignTester(userId: 1) {
+                        testPlanRun {
+                            id
+                        }
                     }
                 }
             }
-        }
-    `);
-    testPlanRunId = mutationResult.testPlanReport.assignTester.testPlanRun.id;
+        `,
+    { transaction }
+  );
+  testPlanRunId = mutationResult.testPlanReport.assignTester.testPlanRun.id;
 };
 
-const prepopulateTestResult = async () => {
-    const mutationResult = await mutate(gql`
-        mutation {
-            testPlanRun(id: "${testPlanRunId}") {
-                findOrCreateTestResult(
-                    testId: "${testId}",
-                    atVersionId: "${atVersionId}",
-                    browserVersionId: "${browserVersionId}"
-                ) {
-                    testResult {
-                        id
-                        scenarioResults {
+const prepopulateTestResult = async ({ transaction }) => {
+  const mutationResult = await mutate(
+    gql`
+            mutation {
+                testPlanRun(id: "${testPlanRunId}") {
+                    findOrCreateTestResult(
+                        testId: "${testId}",
+                        atVersionId: "${atVersionId}",
+                        browserVersionId: "${browserVersionId}"
+                    ) {
+                        testResult {
                             id
-                            assertionResults {
+                            scenarioResults {
                                 id
-                            }
-                            unexpectedBehaviors {
-                                id
+                                assertionResults {
+                                    id
+                                }
+                                negativeSideEffects {
+                                    id
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-    `);
-    const testResult =
-        mutationResult.testPlanRun.findOrCreateTestResult.testResult;
-    testResultId = testResult.id;
-    scenarioResultId = testResult.scenarioResults[0].id;
-    assertionResultId1 = testResult.scenarioResults[0].assertionResults[0].id;
-    assertionResultId2 = testResult.scenarioResults[0].assertionResults[1].id;
-    assertionResultId3 = testResult.scenarioResults[0].assertionResults[2].id;
+        `,
+    { transaction }
+  );
+  const testResult =
+    mutationResult.testPlanRun.findOrCreateTestResult.testResult;
+  testResultId = testResult.id;
+  scenarioResultId = testResult.scenarioResults[0].id;
+  assertionResultId1 = testResult.scenarioResults[0].assertionResults[0].id;
+  assertionResultId2 = testResult.scenarioResults[0].assertionResults[1].id;
+  assertionResultId3 = testResult.scenarioResults[0].assertionResults[2].id;
 };
 
 describe('testPlanRun', () => {
-    afterAll(async () => {
-        // Closing the DB connection allows Jest to exit successfully.
-        await db.sequelize.close();
-    });
+  afterAll(async () => {
+    // Closing the DB connection allows Jest to exit successfully.
+    await db.sequelize.close();
+  });
 
-    it('creates a testPlanRun', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            const _userId = '1';
+  it('creates a testPlanRun', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      const _userId = '1';
 
-            const mutationResult = await mutate(gql`
-                mutation {
-                    testPlanReport(id: ${testPlanReportId}) {
-                        assignTester(userId: ${_userId}) {
-                            testPlanRun {
-                                tester {
-                                    id
+      const mutationResult = await mutate(
+        gql`
+                    mutation {
+                        testPlanReport(id: ${testPlanReportId}) {
+                            assignTester(userId: ${_userId}) {
+                                testPlanRun {
+                                    tester {
+                                        id
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            `);
-            const { testPlanRun } = mutationResult.testPlanReport.assignTester;
+                `,
+        { transaction }
+      );
+      const { testPlanRun } = mutationResult.testPlanReport.assignTester;
 
-            expect(testPlanRun.tester.id).toBe(_userId);
-        });
+      expect(testPlanRun.tester.id).toBe(_userId);
     });
+  });
 
-    it('creates a testResult', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            await prepopulateTestPlanRun();
+  it('creates a testResult', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      await prepopulateTestPlanRun({ transaction });
 
-            const mutationResult = await mutate(gql`
-                mutation {
-                    testPlanRun(id: "${testPlanRunId}") {
-                        findOrCreateTestResult(
-                            testId: "${testId}",
-                            atVersionId: "${atVersionId}",
-                            browserVersionId: "${browserVersionId}"
-                        ) {
-                            testResult {
-                                id
-                                test {
-                                    id
-                                }
-                            }
-                        }
-                    }
-                }
-            `);
-            const { testResult } =
-                mutationResult.testPlanRun.findOrCreateTestResult;
-
-            expect(testResult.id).toBeTruthy();
-            expect(testResult.test.id).toBe(testId);
-        });
-    });
-
-    it('saves a testResult', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            await prepopulateTestPlanRun();
-            await prepopulateTestResult();
-
-            const mutationResult = await mutate(gql`
-                mutation {
-                    testResult(id: "${testResultId}") {
-                        saveTestResult(
-                            input: {
-                                id: "${testResultId}"
-                                atVersionId: "${atVersionId}"
+      const mutationResult = await mutate(
+        gql`
+                    mutation {
+                        testPlanRun(id: "${testPlanRunId}") {
+                            findOrCreateTestResult(
+                                testId: "${testId}",
+                                atVersionId: "${atVersionId}",
                                 browserVersionId: "${browserVersionId}"
-                                scenarioResults: [
-                                    {
-                                        id: "${scenarioResultId}"
-                                        output: null
-                                        assertionResults: [
+                            ) {
+                                testResult {
+                                    id
+                                    test {
+                                        id
+                                    }
+                                }
+                            }
+                        }
+                    }
+                `,
+        { transaction }
+      );
+      const { testResult } = mutationResult.testPlanRun.findOrCreateTestResult;
+
+      expect(testResult.id).toBeTruthy();
+      expect(testResult.test.id).toBe(testId);
+    });
+  });
+
+  it('saves a testResult', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      await prepopulateTestPlanRun({ transaction });
+      await prepopulateTestResult({ transaction });
+
+      const mutationResult = await mutate(
+        gql`
+                    mutation {
+                        testResult(id: "${testResultId}") {
+                            saveTestResult(
+                                input: {
+                                    id: "${testResultId}"
+                                    atVersionId: "${atVersionId}"
+                                    browserVersionId: "${browserVersionId}"
+                                    scenarioResults: [
+                                        {
+                                            id: "${scenarioResultId}"
+                                            output: null
+                                            assertionResults: [
+                                                {
+                                                    id: "${assertionResultId1}"
+                                                    passed: true
+                                                }
+                                                {
+                                                    id: "${assertionResultId2}"
+                                                    passed: null
+                                                }
+                                                {
+                                                    id: "${assertionResultId3}"
+                                                    passed: null
+                                                }
+                                            ]
+                                            negativeSideEffects: []
+                                        }
+                                    ]
+                                }
+                            ) {
+                                testResult {
+                                    scenarioResults {
+                                        assertionResults {
+                                            passed
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                `,
+        { transaction }
+      );
+      const { testResult } = mutationResult.testResult.saveTestResult;
+      const firstPass = testResult.scenarioResults[0].assertionResults[0];
+
+      expect(firstPass.passed).toBe(true);
+    });
+  });
+
+  it('detects corrupt testResults', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      await prepopulateTestPlanRun({ transaction });
+      await prepopulateTestResult({ transaction });
+
+      let error;
+      await mutate(
+        gql`
+                    mutation {
+                        testResult(id: "${testResultId}") {
+                            saveTestResult(
+                                input: {
+                                    id: "${testResultId}"
+                                    atVersionId: "${atVersionId}"
+                                    browserVersionId: "${browserVersionId}"
+                                    scenarioResults: [
+                                        {
+                                            id: "${scenarioResultId}"
+                                            output: null
+                                            assertionResults: [
+                                                {
+                                                    id: "${assertionResultId1}"
+                                                    passed: true
+                                                }
+                                                {
+                                                    id: "${assertionResultId2}"
+                                                    passed: null
+                                                }
+                                                {
+                                                    id: "invalid-id-123" # invalid
+                                                    passed: null
+                                                }
+                                            ]
+                                            negativeSideEffects: []
+                                        }
+                                    ]
+                                }
+                            ) {
+                                locationOfData
+                            }
+                        }
+                    }
+                `,
+        { transaction }
+      ).catch(err => {
+        error = err;
+      });
+      expect(error.message).toContain(
+        'Data was received in an unexpected shape'
+      );
+    });
+  });
+
+  it('submits a testResult', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      await prepopulateTestPlanRun({ transaction });
+      await prepopulateTestResult({ transaction });
+
+      const mutationResult = await mutate(
+        gql`
+                    mutation {
+                        testResult(id: "${testResultId}") {
+                                submitTestResult(
+                                    input: {
+                                        id: "${testResultId}"
+                                        atVersionId: "${atVersionId}"
+                                        browserVersionId: "${browserVersionId}"
+                                        scenarioResults: [
                                             {
-                                                id: "${assertionResultId1}"
-                                                passed: true
-                                            }
-                                            {
-                                                id: "${assertionResultId2}"
-                                                passed: null
-                                            }
-                                            {
-                                                id: "${assertionResultId3}"
-                                                passed: null
+                                                id: "${scenarioResultId}"
+                                                output: "completed test result"
+                                                assertionResults: [
+                                                    {
+                                                        id: "${assertionResultId1}"
+                                                        passed: true
+                                                    }
+                                                    {
+                                                        id: "${assertionResultId2}"
+                                                        passed: false
+                                                    }
+                                                    {
+                                                        id: "${assertionResultId3}"
+                                                        passed: false
+                                                    }
+                                                ]
+                                                negativeSideEffects: []
                                             }
                                         ]
-                                        unexpectedBehaviors: []
                                     }
-                                ]
-                            }
-                        ) {
-                            testResult {
-                                scenarioResults {
-                                    assertionResults {
-                                        passed
+                                ) {
+                                    testResult {
+                                        completedAt
                                     }
                                 }
                             }
-                        }
                     }
-                }
-            `);
-            const { testResult } = mutationResult.testResult.saveTestResult;
-            const firstPass = testResult.scenarioResults[0].assertionResults[0];
+                `,
+        { transaction }
+      );
+      const { testResult } = mutationResult.testResult.submitTestResult;
 
-            expect(firstPass.passed).toBe(true);
-        });
+      expect(testResult.completedAt).toBeTruthy();
     });
+  });
 
-    it('detects corrupt testResults', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            await prepopulateTestPlanRun();
-            await prepopulateTestResult();
+  it('detects invalid testResult', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      await prepopulateTestPlanRun({ transaction });
+      await prepopulateTestResult({ transaction });
 
-            let error;
-            await mutate(gql`
-                mutation {
-                    testResult(id: "${testResultId}") {
-                        saveTestResult(
-                            input: {
-                                id: "${testResultId}"
-                                atVersionId: "${atVersionId}"
-                                browserVersionId: "${browserVersionId}"
-                                scenarioResults: [
-                                    {
-                                        id: "${scenarioResultId}"
-                                        output: null
-                                        assertionResults: [
-                                            {
-                                                id: "${assertionResultId1}"
-                                                passed: true
-                                            }
-                                            {
-                                                id: "${assertionResultId2}"
-                                                passed: null
-                                            }
-                                            {
-                                                id: "invalid-id-123" # invalid
-                                                passed: null
-                                            }
-                                        ]
-                                        unexpectedBehaviors: []
-                                    }
-                                ]
-                            }
-                        ) {
-                            locationOfData
-                        }
-                    }
-                }
-            `).catch(err => {
-                error = err;
-            });
-            expect(error.message).toContain(
-                'Data was received in an unexpected shape'
-            );
-        });
-    });
-
-    it('submits a testResult', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            await prepopulateTestPlanRun();
-            await prepopulateTestResult();
-
-            const mutationResult = await mutate(gql`
-                mutation {
-                    testResult(id: "${testResultId}") {
+      let error;
+      await mutate(
+        gql`
+                    mutation {
+                        testResult(id: "${testResultId}") {
                             submitTestResult(
                                 input: {
                                     id: "${testResultId}"
@@ -306,164 +382,127 @@ describe('testPlanRun', () => {
                                                 }
                                                 {
                                                     id: "${assertionResultId3}"
-                                                    passed: false
+                                                    passed: null # invalid
                                                 }
                                             ]
-                                            unexpectedBehaviors: []
+                                            negativeSideEffects: []
                                         }
                                     ]
                                 }
                             ) {
-                                testResult {
-                                    completedAt
+                                locationOfData
+                            }
+                        }
+                    }
+                `,
+        { transaction }
+      ).catch(err => {
+        error = err;
+      });
+      expect(error).toBeTruthy();
+    });
+  });
+
+  it('deletes a testResult', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      await prepopulateTestPlanRun({ transaction });
+      await prepopulateTestResult({ transaction });
+
+      const queryResult = await query(
+        gql`
+                    query {
+                        populateData(locationOfData: {
+                            testResultId: "${testResultId}"
+                        }) {
+                            locationOfData
+                            testPlanRun {
+                                id
+                                testResults {
+                                    id
                                 }
                             }
                         }
-                }
-            `);
-            const { testResult } = mutationResult.testResult.submitTestResult;
-
-            expect(testResult.completedAt).toBeTruthy();
-        });
-    });
-
-    it('detects invalid testResult', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            await prepopulateTestPlanRun();
-            await prepopulateTestResult();
-
-            let error;
-            await mutate(gql`
-                mutation {
-                    testResult(id: "${testResultId}") {
-                        submitTestResult(
-                            input: {
-                                id: "${testResultId}"
-                                atVersionId: "${atVersionId}"
-                                browserVersionId: "${browserVersionId}"
-                                scenarioResults: [
-                                    {
-                                        id: "${scenarioResultId}"
-                                        output: "completed test result"
-                                        assertionResults: [
-                                            {
-                                                id: "${assertionResultId1}"
-                                                passed: true
-                                            }
-                                            {
-                                                id: "${assertionResultId2}"
-                                                passed: false
-                                            }
-                                            {
-                                                id: "${assertionResultId3}"
-                                                passed: null # invalid
-                                            }
-                                        ]
-                                        unexpectedBehaviors: []
+                    }
+                `,
+        { transaction }
+      );
+      const mutation = await mutate(
+        gql`
+                    mutation {
+                        testResult(id: "${testResultId}") {
+                            deleteTestResult {
+                                locationOfData
+                                testPlanRun {
+                                    id
+                                    testResults {
+                                        id
                                     }
-                                ]
+                                }
                             }
-                        ) {
-                            locationOfData
                         }
                     }
-                }
-            `).catch(err => {
-                error = err;
-            });
-            expect(error).toBeTruthy();
-        });
+                `,
+        { transaction }
+      );
+      const before = queryResult.populateData.testPlanRun;
+      const after = mutation.testResult.deleteTestResult.testPlanRun;
+      const beforeId = before.testResults.find(
+        testResult => testResult.id === testResultId
+      );
+      const afterId = after.testResults.find(
+        testResult => testResult.id === testResultId
+      );
+
+      expect(beforeId).toBeTruthy();
+      expect(afterId).not.toBeTruthy();
     });
+  });
 
-    it('deletes a testResult', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            await prepopulateTestPlanRun();
-            await prepopulateTestResult();
+  it('allows admins to delete all testResults', async () => {
+    await dbCleaner(async transaction => {
+      await prepopulateTestPlanReport({ transaction });
+      await prepopulateTestPlanRun({ transaction });
+      await prepopulateTestResult({ transaction });
 
-            const queryResult = await query(gql`
-                query {
-                    populateData(locationOfData: {
-                        testResultId: "${testResultId}"
-                    }) {
-                        locationOfData
-                        testPlanRun {
-                            id
-                            testResults {
-                                id
-                            }
-                        }
-                    }
-                }
-            `);
-            const mutation = await mutate(gql`
-                mutation {
-                    testResult(id: "${testResultId}") {
-                        deleteTestResult {
-                            locationOfData
+      const queryResult = await query(
+        gql`
+                    query {
+                        populateData(locationOfData: {
+                            testResultId: "${testResultId}"
+                        }) {
                             testPlanRun {
-                                id
                                 testResults {
                                     id
                                 }
                             }
                         }
                     }
-                }
-            `);
-            const before = queryResult.populateData.testPlanRun;
-            const after = mutation.testResult.deleteTestResult.testPlanRun;
-            const beforeId = before.testResults.find(
-                testResult => testResult.id === testResultId
-            );
-            const afterId = after.testResults.find(
-                testResult => testResult.id === testResultId
-            );
-
-            expect(beforeId).toBeTruthy();
-            expect(afterId).not.toBeTruthy();
-        });
-    });
-
-    it('allows admins to delete all testResults', async () => {
-        await dbCleaner(async () => {
-            await prepopulateTestPlanReport();
-            await prepopulateTestPlanRun();
-            await prepopulateTestResult();
-
-            const queryResult = await query(gql`
-                query {
-                    populateData(locationOfData: {
-                        testResultId: "${testResultId}"
-                    }) {
-                        testPlanRun {
-                            testResults {
-                                id
-                            }
-                        }
-                    }
-                }
-            `);
-            const mutation = await mutate(gql`
-                mutation {
-                    testPlanRun(id: ${testPlanRunId}) {
-                        deleteTestResults {
-                            testPlanRun {
-                                id
-                                testResults {
+                `,
+        { transaction }
+      );
+      const mutation = await mutate(
+        gql`
+                    mutation {
+                        testPlanRun(id: ${testPlanRunId}) {
+                            deleteTestResults {
+                                testPlanRun {
                                     id
+                                    testResults {
+                                        id
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            `);
-            const before = queryResult.populateData.testPlanRun;
-            const after = mutation.testPlanRun.deleteTestResults.testPlanRun;
+                `,
+        { transaction }
+      );
+      const before = queryResult.populateData.testPlanRun;
+      const after = mutation.testPlanRun.deleteTestResults.testPlanRun;
 
-            expect(before.testResults.length).toBeGreaterThan(0);
-            expect(after.testResults.length).toBe(0);
-        });
+      expect(before.testResults.length).toBeGreaterThan(0);
+      expect(after.testResults.length).toBe(0);
     });
+  });
 });

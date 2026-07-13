@@ -1,318 +1,300 @@
 import { gql } from '@apollo/client';
+import {
+  AT_FIELDS,
+  AT_VERSION_FIELDS,
+  BROWSER_FIELDS,
+  ME_FIELDS,
+  TEST_PLAN_FIELDS,
+  TEST_PLAN_REPORT_FIELDS,
+  TEST_PLAN_RUN_FIELDS,
+  ISSUE_FIELDS,
+  USER_FIELDS
+} from '@components/common/fragments';
 
 export const TEST_QUEUE_PAGE_QUERY = gql`
-    query TestQueuePage {
-        me {
-            id
-            username
-            roles
-        }
-        users {
-            id
-            username
-            roles
-        }
-        ats {
-            id
+  ${AT_FIELDS}
+  ${AT_VERSION_FIELDS}
+  ${BROWSER_FIELDS}
+  ${ME_FIELDS}
+  ${TEST_PLAN_FIELDS}
+  ${USER_FIELDS}
+  query TestQueuePage {
+    me {
+      ...MeFields
+    }
+    users {
+      ...UserFields
+      roles
+    }
+    ats {
+      ...AtFields
+      atVersions {
+        ...AtVersionFields
+      }
+      browsers {
+        ...BrowserFields
+      }
+    }
+    testPlans(testPlanVersionPhases: [DRAFT, CANDIDATE, RECOMMENDED]) {
+      ...TestPlanFields
+      testPlanVersions {
+        __typename
+        id
+        title
+        phase
+        versionString
+        updatedAt
+        draftPhaseReachedAt
+        candidatePhaseReachedAt
+        recommendedPhaseReachedAt
+        recommendedPhaseTargetDate
+        deprecatedAt
+        testPlanReports(isFinal: false) {
+          id
+          at {
             name
-            atVersions {
-                id
-                name
-                releasedAt
-            }
-            browsers {
-                id
-                name
-            }
-            candidateBrowsers {
-                id
-                name
-            }
-            recommendedBrowsers {
-                id
-                name
-            }
+          }
+          browser {
+            name
+          }
+          draftTestPlanRuns {
+            id
+            isRerun
+          }
+          minimumAtVersion {
+            releasedAt
+          }
+          exactAtVersion {
+            releasedAt
+          }
         }
-        testPlanVersions {
+      }
+    }
+  }
+`;
+
+export const TEST_QUEUE_CONFLICTS_PAGE_QUERY = gql`
+  ${ME_FIELDS}
+  ${TEST_PLAN_REPORT_FIELDS}
+  ${ISSUE_FIELDS('all')}
+  ${TEST_PLAN_RUN_FIELDS}
+  query TestQueueConflictsPage($testPlanReportId: ID!) {
+    me {
+      ...MeFields
+    }
+    testPlanReport(id: $testPlanReportId) {
+      ...TestPlanReportFields
+      testPlanVersion {
+        title
+        versionString
+        id
+        testPlan {
+          directory
+        }
+      }
+      exactAtVersion {
+        name
+      }
+      minimumAtVersion {
+        name
+      }
+      recommendedAtVersion {
+        name
+      }
+      browser {
+        name
+      }
+      at {
+        name
+      }
+      runnableTests {
+        id
+      }
+      issues {
+        ...IssueFieldsAll
+      }
+      conflicts {
+        source {
+          test {
             id
             title
-            phase
-            gitSha
-            gitMessage
-            testPlan {
-                directory
-            }
-            updatedAt
-        }
-        testPlanReports(isFinal: false) {
+            rowNumber
+          }
+          scenario {
             id
-            conflictsLength
-            runnableTestsLength
-            markedFinalAt
-            at {
-                id
-                name
+            commands {
+              id
+              text
+              atOperatingMode
             }
-            browser {
-                id
-                name
-            }
-            testPlanVersion {
-                id
-                title
-                phase
-                gitSha
-                gitMessage
-                testPlan {
-                    directory
-                }
-                versionString
-            }
-            draftTestPlanRuns {
-                id
-                initiatedByAutomation
-                tester {
-                    id
-                    username
-                }
-                testResultsLength
-            }
-        }
-        testPlans {
-            latestTestPlanVersion {
-                id
-                gitSha
-                testPlan {
-                    id
-                }
-            }
-        }
-    }
-`;
-
-export const TEST_PLAN_REPORT_QUERY = gql`
-    query TestPlanReport($testPlanReportId: ID!) {
-        testPlanReport(id: $testPlanReportId) {
+          }
+          assertion {
             id
-            conflictsLength
-            runnableTests {
-                id
-            }
-            runnableTestsLength
-            at {
-                id
-                name
-            }
-            browser {
-                id
-                name
-            }
-            testPlanVersion {
-                id
-                title
-                phase
-                gitSha
-                gitMessage
-                testPlan {
-                    directory
-                }
-                versionString
-                updatedAt
-            }
-            draftTestPlanRuns {
-                id
-                initiatedByAutomation
-                tester {
-                    id
-                    username
-                }
-                testResults {
-                    id
-                    test {
-                        id
-                    }
-                    completedAt
-                }
-                testResultsLength
-            }
+            text
+            phrase
+            priority
+          }
         }
-    }
-`;
-
-export const TEST_PLAN_REPORT_AT_BROWSER_QUERY = gql`
-    query TestPlanReportAtBrowser($testPlanReportId: ID!) {
-        testPlanReport(id: $testPlanReportId) {
+        conflictingResults {
+          testPlanRun {
+            ...TestPlanRunFields
+          }
+          atVersion {
+            name
+          }
+          browserVersion {
+            name
+          }
+          test {
             id
-            at {
-                id
-                name
+            rowNumber
+            title
+            renderedUrl
+          }
+          scenario {
+            commands {
+              text
             }
-            browser {
-                id
-                name
+          }
+          scenarioResult {
+            output
+            untestable
+            hasNegativeSideEffect
+            negativeSideEffects {
+              id
+              text
+              impact
+              details
             }
+            assertionResults {
+              assertion {
+                text
+                priority
+              }
+              passed
+            }
+          }
         }
+      }
     }
-`;
-
-export const ADD_AT_VERSION_MUTATION = gql`
-    mutation AddAtVersion($atId: ID!, $name: String!, $releasedAt: Timestamp!) {
-        at(id: $atId) {
-            findOrCreateAtVersion(
-                input: { name: $name, releasedAt: $releasedAt }
-            ) {
-                id
-                name
-                releasedAt
-            }
-        }
-    }
-`;
-
-export const EDIT_AT_VERSION_MUTATION = gql`
-    mutation EditAtVersion(
-        $atVersionId: ID!
-        $name: String!
-        $releasedAt: Timestamp!
-    ) {
-        atVersion(id: $atVersionId) {
-            updateAtVersion(input: { name: $name, releasedAt: $releasedAt }) {
-                id
-                name
-                releasedAt
-            }
-        }
-    }
-`;
-
-export const DELETE_AT_VERSION_MUTATION = gql`
-    mutation DeleteAtVersion($atVersionId: ID!) {
-        atVersion(id: $atVersionId) {
-            deleteAtVersion {
-                isDeleted
-                failedDueToTestResults {
-                    testPlanVersion {
-                        id
-                        title
-                    }
-                    # To be used when listing the conflicting results
-                    testResult {
-                        id
-                    }
-                    # To be used when providing more details on the conflicting results
-                    testPlanReport {
-                        at {
-                            name
-                        }
-                        browser {
-                            name
-                        }
-                    }
-                }
-            }
-        }
-    }
-`;
-
-export const ADD_TEST_QUEUE_MUTATION = gql`
-    mutation AddTestPlanReport(
-        $testPlanVersionId: ID!
-        $atId: ID!
-        $browserId: ID!
-    ) {
-        findOrCreateTestPlanReport(
-            input: {
-                testPlanVersionId: $testPlanVersionId
-                atId: $atId
-                browserId: $browserId
-            }
-        ) {
-            populatedData {
-                testPlanReport {
-                    id
-                    at {
-                        id
-                    }
-                    browser {
-                        id
-                    }
-                }
-                testPlanVersion {
-                    id
-                }
-            }
-            created {
-                locationOfData
-            }
-        }
-    }
+  }
 `;
 
 export const ASSIGN_TESTER_MUTATION = gql`
-    mutation AssignTester(
-        $testReportId: ID!
-        $testerId: ID!
-        $testPlanRunId: ID
-    ) {
-        testPlanReport(id: $testReportId) {
-            assignTester(userId: $testerId, testPlanRunId: $testPlanRunId) {
-                testPlanReport {
-                    draftTestPlanRuns {
-                        initiatedByAutomation
-                        tester {
-                            id
-                            username
-                        }
-                    }
-                }
-            }
+  ${TEST_PLAN_RUN_FIELDS}
+  mutation AssignTester(
+    $testReportId: ID!
+    $testerId: ID!
+    $testPlanRunId: ID
+  ) {
+    testPlanReport(id: $testReportId) {
+      assignTester(userId: $testerId, testPlanRunId: $testPlanRunId) {
+        testPlanReport {
+          draftTestPlanRuns {
+            ...TestPlanRunFields
+          }
         }
+      }
     }
+  }
 `;
 
-export const UPDATE_TEST_PLAN_REPORT_APPROVED_AT_MUTATION = gql`
-    mutation UpdateTestPlanReportMarkedFinalAt($testReportId: ID!) {
-        testPlanReport(id: $testReportId) {
-            markAsFinal {
-                testPlanReport {
-                    markedFinalAt
-                }
-            }
+export const DELETE_TEST_PLAN_RUN = gql`
+  ${TEST_PLAN_RUN_FIELDS}
+  mutation DeleteTestPlanRun($testReportId: ID!, $testerId: ID!) {
+    testPlanReport(id: $testReportId) {
+      deleteTestPlanRun(userId: $testerId) {
+        testPlanReport {
+          id
+          draftTestPlanRuns {
+            ...TestPlanRunFields
+          }
         }
+      }
     }
+  }
+`;
+
+export const MARK_TEST_PLAN_REPORT_AS_FINAL_MUTATION = gql`
+  mutation MarkTestPlanReportAsFinal(
+    $testPlanReportId: ID!
+    $primaryTestPlanRunId: ID!
+  ) {
+    testPlanReport(id: $testPlanReportId) {
+      markAsFinal(primaryTestPlanRunId: $primaryTestPlanRunId) {
+        testPlanReport {
+          markedFinalAt
+        }
+      }
+    }
+  }
 `;
 
 export const REMOVE_TEST_PLAN_REPORT_MUTATION = gql`
-    mutation RemoveTestPlanReport($testReportId: ID!) {
-        testPlanReport(id: $testReportId) {
-            deleteTestPlanReport
-        }
+  mutation RemoveTestPlanReport($testPlanReportId: ID!) {
+    testPlanReport(id: $testPlanReportId) {
+      deleteTestPlanReport
     }
+  }
 `;
 
-export const REMOVE_TESTER_MUTATION = gql`
-    mutation RemoveTester($testReportId: ID!, $testerId: ID!) {
-        testPlanReport(id: $testReportId) {
-            deleteTestPlanRun(userId: $testerId) {
-                testPlanReport {
-                    draftTestPlanRuns {
-                        tester {
-                            id
-                            username
-                        }
-                    }
-                }
-            }
+export const SET_ON_HOLD_MUTATION = gql`
+  mutation SetOnHold($testPlanReportId: ID!, $onHold: Boolean!) {
+    testPlanReport(id: $testPlanReportId) {
+      setOnHold(onHold: $onHold) {
+        testPlanReport {
+          id
+          onHold
         }
+      }
     }
+  }
 `;
 
-export const REMOVE_TESTER_RESULTS_MUTATION = gql`
-    mutation RemoveTesterResult($testPlanRunId: ID!) {
-        testPlanRun(id: $testPlanRunId) {
-            deleteTestResults {
-                locationOfData
-            }
+export const TEST_QUEUE_EXPANDED_ROW_QUERY = gql`
+  ${AT_FIELDS}
+  ${AT_VERSION_FIELDS}
+  ${BROWSER_FIELDS}
+  ${TEST_PLAN_REPORT_FIELDS}
+  ${TEST_PLAN_RUN_FIELDS}
+  query TestQueueExpandedRow($testPlanReportId: ID!) {
+    testPlanReport(id: $testPlanReportId) {
+      ...TestPlanReportFields
+      totalScenarioCount
+      at {
+        ...AtFields
+        atVersions {
+          ...AtVersionFields
         }
+      }
+      browser {
+        ...BrowserFields
+      }
+      minimumAtVersion {
+        ...AtVersionFields
+      }
+      exactAtVersion {
+        ...AtVersionFields
+      }
+      draftTestPlanRuns {
+        ...TestPlanRunFields
+        testResultsLength
+      }
     }
+  }
+`;
+
+export const ADD_TEST_PLANS_QUERY = gql`
+  ${TEST_PLAN_FIELDS}
+  query AddTestPlans($testPlanVersionPhases: [TestPlanVersionPhase!]!) {
+    testPlans(testPlanVersionPhases: $testPlanVersionPhases) {
+      ...TestPlanFields
+      testPlanVersions {
+        __typename
+        id
+        gitSha
+        gitMessage
+      }
+    }
+  }
 `;

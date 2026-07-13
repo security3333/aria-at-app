@@ -1,51 +1,41 @@
 const { getTestPlans } = require('../models/services/TestPlanService');
-const retrieveAttributes = require('./helpers/retrieveAttributes');
+const staleWhileRevalidate = require('../util/staleWhileRevalidate');
 const {
-    TEST_PLAN_VERSION_ATTRIBUTES,
-    TEST_PLAN_ATTRIBUTES
+  TEST_PLAN_ATTRIBUTES,
+  TEST_PLAN_VERSION_ATTRIBUTES
 } = require('../models/services/helpers');
 
-const testPlans = async (_, __, ___, info) => {
-    const requestedFields =
-        info.fieldNodes[0] &&
-        info.fieldNodes[0].selectionSet.selections.map(
-            selection => selection.name.value
-        );
-    const includeLatestTestPlanVersion = requestedFields.includes(
-        'latestTestPlanVersion'
-    );
+const testPlansUncached = async (_, { testPlanVersionPhases }, context) => {
+  const { transaction } = context;
 
-    const { attributes: latestTestPlanVersionAttributes } = retrieveAttributes(
-        'latestTestPlanVersion',
-        TEST_PLAN_VERSION_ATTRIBUTES,
-        info,
-        true
-    );
+  const plans = await getTestPlans({
+    includeLatestTestPlanVersion: true,
+    testPlanAttributes: TEST_PLAN_ATTRIBUTES,
+    testPlanVersionAttributes: TEST_PLAN_VERSION_ATTRIBUTES,
+    testPlanReportAttributes: [],
+    atAttributes: [],
+    browserAttributes: [],
+    testPlanRunAttributes: [],
+    userAttributes: [],
+    pagination: { order: [['testPlanVersions', 'updatedAt', 'DESC']] },
+    transaction
+  });
 
-    const { attributes: testPlanVersionsAttributes } = retrieveAttributes(
-        'testPlanVersions',
-        TEST_PLAN_VERSION_ATTRIBUTES,
-        info,
-        true
-    );
-
-    const plans = await getTestPlans(
-        {},
-        includeLatestTestPlanVersion,
-        TEST_PLAN_ATTRIBUTES,
-        [
-            ...new Set([
-                ...latestTestPlanVersionAttributes,
-                ...testPlanVersionsAttributes
-            ])
-        ],
-        {
-            order: [['testPlanVersions', 'updatedAt', 'DESC']]
-        }
-    );
-    return plans.map(p => {
-        return { ...p.dataValues };
-    });
+  return plans.map(p => {
+    return {
+      ...p.dataValues,
+      testPlanVersions: p.testPlanVersions?.filter(testPlanVersion => {
+        if (!testPlanVersionPhases) return true;
+        return testPlanVersionPhases.includes(testPlanVersion.phase);
+      })
+    };
+  });
 };
+
+const testPlans = staleWhileRevalidate(testPlansUncached, {
+  getCacheKeyFromArguments: (_, { testPlanVersionPhases }) =>
+    JSON.stringify(testPlanVersionPhases),
+  millisecondsUntilStale: 30000
+});
 
 module.exports = testPlans;

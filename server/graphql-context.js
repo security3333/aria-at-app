@@ -1,8 +1,15 @@
-const getGraphQLContext = ({ req }) => {
-    const user =
-        req && req.session && req.session.user ? req.session.user : null;
+const AtLoader = require('./models/loaders/AtLoader');
+const BrowserLoader = require('./models/loaders/BrowserLoader');
 
-    return { user };
+const getGraphQLContext = ({ req }) => {
+  const user = req && req.session && req.session.user ? req.session.user : null;
+
+  // Req will not be defined when queries are made with apolloServer.executeOperation()
+  let transaction = req ? req.transaction : false;
+
+  const atLoader = AtLoader();
+  const browserLoader = BrowserLoader();
+  return { user, atLoader, browserLoader, transaction };
 };
 
 module.exports = getGraphQLContext;

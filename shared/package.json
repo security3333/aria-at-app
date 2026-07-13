@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "name": "shared",
+  "version": "1.0.0",
+  "description": "Common code across the application",
+  "main": "index.js",
+  "scripts": {
+    "jest": "jest --passWithNoTests"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "dependencies": {
+    "moment": "^2.30.1"
+  }
+}

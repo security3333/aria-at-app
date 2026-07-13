@@ -1,26 +1,31 @@
 const { AuthenticationError } = require('apollo-server-core');
 const {
-    updateCollectionJob
+  updateCollectionJobById
 } = require('../models/services/CollectionJobService');
 
 const updateCollectionJobResolver = async (
-    _,
-    { id, status, externalLogsUrl },
-    context
+  _,
+  { id, status, externalLogsUrl },
+  context
 ) => {
-    const { user } = context;
-    if (!user?.roles.find(role => role.name === 'ADMIN')) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    const updateParams = {
-        ...(status && { status }),
-        ...(externalLogsUrl && { externalLogsUrl })
-    };
+  if (!user?.roles.find(role => role.name === 'ADMIN')) {
+    throw new AuthenticationError();
+  }
 
-    const collectionJobs = await updateCollectionJob(id, updateParams);
+  const values = {
+    ...(status && { status }),
+    ...(externalLogsUrl && { externalLogsUrl })
+  };
 
-    return collectionJobs;
+  const collectionJobs = await updateCollectionJobById({
+    id,
+    values,
+    transaction
+  });
+
+  return collectionJobs;
 };
 
 module.exports = updateCollectionJobResolver;

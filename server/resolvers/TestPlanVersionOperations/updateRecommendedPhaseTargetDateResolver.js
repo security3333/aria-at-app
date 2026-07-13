@@ -1,24 +1,27 @@
 const { AuthenticationError } = require('apollo-server');
 const populateData = require('../../services/PopulatedData/populateData');
 const {
-    updateTestPlanVersion
+  updateTestPlanVersionById
 } = require('../../models/services/TestPlanVersionService');
 
 const updateRecommendedPhaseTargetDateResolver = async (
-    { parentContext: { id: testPlanVersionId } },
-    { recommendedPhaseTargetDate },
-    context
+  { parentContext: { id: testPlanVersionId } },
+  { recommendedPhaseTargetDate },
+  context
 ) => {
-    const { user } = context;
-    if (!user?.roles.find(role => role.name === 'ADMIN')) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    await updateTestPlanVersion(testPlanVersionId, {
-        recommendedPhaseTargetDate
-    });
+  if (!user?.roles.find(role => role.name === 'ADMIN')) {
+    throw new AuthenticationError();
+  }
 
-    return populateData({ testPlanVersionId });
+  await updateTestPlanVersionById({
+    id: testPlanVersionId,
+    values: { recommendedPhaseTargetDate },
+    transaction
+  });
+
+  return populateData({ testPlanVersionId }, { context });
 };
 
 module.exports = updateRecommendedPhaseTargetDateResolver;

@@ -1,627 +1,1288 @@
 const startSupertestServer = require('../util/api-server');
 const automationRoutes = require('../../routes/automation');
-const setupMockAutomationSchedulerServer = require('../util/mock-automation-scheduler-server');
+const {
+  setupMockAutomationSchedulerServer,
+  startCollectionJobSimulation
+} = require('../util/mock-automation-scheduler-server');
 const db = require('../../models/index');
 const { query, mutate } = require('../util/graphql-test-utilities');
-const { markAsFinal } = require('../../resolvers/TestPlanReportOperations');
 const dbCleaner = require('../util/db-cleaner');
-const { default: axios } = require('axios');
 const {
-    getCollectionJobById
+  getCollectionJobById
 } = require('../../models/services/CollectionJobService');
+const markAsFinalResolver = require('../../resolvers/TestPlanReportOperations/markAsFinalResolver');
+const AtLoader = require('../../models/loaders/AtLoader');
+const BrowserLoader = require('../../models/loaders/BrowserLoader');
+const getGraphQLContext = require('../../graphql-context');
+const { COLLECTION_JOB_STATUS } = require('../../util/enums');
+const {
+  getAtVersionByQuery
+} = require('../../models/services/AtVersionService');
+const { getAtById } = require('../../models/services/AtService');
 
-let mockAutomationSchedulerServer;
 let apiServer;
 let sessionAgent;
 
-const jobId = '2';
-const testPlanReportId = '4';
+const testPlanReportId = '18';
 
 beforeAll(async () => {
-    apiServer = await startSupertestServer({
-        pathToRoutes: [['/api/jobs', automationRoutes]]
-    });
-    sessionAgent = apiServer.sessionAgent;
-    mockAutomationSchedulerServer = await setupMockAutomationSchedulerServer();
+  apiServer = await startSupertestServer({
+    pathToRoutes: [['/api/jobs', automationRoutes]]
+  });
+  sessionAgent = apiServer.sessionAgent;
+  await setupMockAutomationSchedulerServer();
 });
 
 afterAll(async () => {
-    await mockAutomationSchedulerServer.tearDown();
-    await apiServer.tearDown();
-    await db.sequelize.close();
+  await apiServer.tearDown();
+  await db.sequelize.close();
 });
 
-const getTestPlanReport = async id =>
-    await query(`
-        query {
-            testPlanReport(id: "${id}") {
-                id
-                markedFinalAt
-                finalizedTestResults {
-                    test{
-                        id
-                    }
-                    atVersion{
-                        name
-                    }
-                    browserVersion{
-                        name
-                    }
-                    scenarioResults {
-                        id
-                        scenario {
-                            id
-                        }
-                        output
-                        assertionResults {
-                            passed
-                            failedReason
-                        }
-                        unexpectedBehaviors {
-                            id
-                            otherUnexpectedBehaviorText
-                        }
-                    }
-                }
-            }
-        }
-    `);
-
-const getTestPlanRun = async id =>
-    await query(`
-        query {
-            testPlanRun(id: "${id}") {
-                testResults {
+const getTestPlanReport = async (id, { transaction }) =>
+  await query(
+    `
+            query {
+                testPlanReport(id: "${id}") {
                     id
-                    test {
+                    markedFinalAt
+                    testPlanVersion {
                         id
+                        phase
                     }
-                    atVersion {
+                    at { 
+                        name 
+                        atVersions {
+                            id
+                            name
+                        }
+                    }
+                    browser { 
+                        name 
+                        browserVersions {
+                            id
+                            name
+                        }
+                    }
+                    exactAtVersion {
                         id
                         name
                     }
-                    browserVersion {
-                        id
-                        name
-                    }
-                    scenarioResults {
-                        id
-                        scenario {
+                    finalizedTestResults {
+                        test {
                             id
+                            rowNumber
                         }
-                        output
-                        assertionResults {
-                            passed
-                            failedReason
+                        atVersion {
+                            name
                         }
-                        unexpectedBehaviors {
+                        browserVersion {
+                            name
+                        }
+                        scenarioResults {
                             id
-                            otherUnexpectedBehaviorText
+                            scenario {
+                                id
+                            }
+                            output
+                         assertionResults {
+                                assertion { id }
+                                passed
+                                failedReason
+                            }
+                            negativeSideEffects {
+                                id
+                                details
+                            }
                         }
                     }
-
                 }
             }
-        }
-    `);
+        `,
+    { transaction }
+  );
 
-const getTestCollectionJob = async () =>
-    await query(`
-        query {
-            collectionJob(id: "${jobId}") {
-                id
-                status
-                externalLogsUrl
-                testPlanRun {
-                    testPlanReport {
-                        id
-                        testPlanVersion {
-                            id
-                            phase
-                        }
-                    }
+const getTestPlanRun = async (id, { transaction }) =>
+  await query(
+    `
+            query {
+                testPlanRun(id: "${id}") {
                     testResults {
                         id
-                        scenarioResults {
-                            output
-                        }
-                    }
-                }
-            }
-        }
-    `);
-
-const scheduleCollectionJobByMutation = async () =>
-    await mutate(`
-        mutation {
-            scheduleCollectionJob(testPlanReportId: "${testPlanReportId}") {
-                id
-                status
-                testPlanRun {
-                    testPlanReport {
-                        id
-                        testPlanVersion {
+                        test {
                             id
-                            phase
+                            rowNumber
                         }
-                    }
-                    testResults {
-                        id
+                        atVersion {
+                            id
+                            name
+                        }
+                        browserVersion {
+                            id
+                            name
+                        }
                         scenarioResults {
+                            id
+                            scenario {
+                                id
+                            }
                             output
+                         assertionResults {
+                                assertion { id }
+                                passed
+                                failedReason
+                            }
+                            negativeSideEffects {
+                                id
+                                details
+                            }
                         }
+
                     }
                 }
             }
-        }
-    `);
+        `,
+    { transaction }
+  );
 
-const restartCollectionJobByMutation = async () =>
-    await mutate(`
-        mutation {
-            restartCollectionJob(id: "${jobId}") {
-                id
-                status
+const getTestCollectionJob = async (jobId, { transaction }) =>
+  await query(
+    `
+            query {
+                collectionJob(id: "${jobId}") {
+                    id
+                    status
+                    externalLogsUrl
+                    testPlanRun {
+                      id
+                        testPlanReport {
+                            id
+                            exactAtVersion {
+                                id
+                                name
+                            }
+                            testPlanVersion {
+                                id
+                                phase
+                            }
+                        }
+                        testResults {
+                            id
+                            scenarioResults {
+                                output
+                            }
+                        }
+                    }
+                    testStatus {
+                        test { id }
+                        status
+                    }
+                }
             }
-        }
-    `);
+        `,
+    { transaction }
+  );
 
-const cancelCollectionJobByMutation = async () =>
-    await mutate(`
-        mutation {
-            collectionJob(id: "${jobId}") {
-                cancelCollectionJob {
+const scheduleCollectionJobByMutation = async ({
+  transaction,
+  reportId = testPlanReportId
+}) =>
+  await mutate(
+    `
+            mutation {
+                scheduleCollectionJob(testPlanReportId: "${reportId}") {
+                    id
+                    status
+                    testPlanRun {
+                        testPlanReport {
+                            id
+                            testPlanVersion {
+                                id
+                                phase
+                            }
+                        }
+                        testResults {
+                            id
+                            scenarioResults {
+                                output
+                            }
+                        }
+                    }
+                    testStatus {
+                        test { id }
+                        status
+                    }
+                }
+            }
+        `,
+    { transaction }
+  );
+
+const restartCollectionJobByMutation = async (jobId, { transaction }) =>
+  await mutate(
+    `
+            mutation {
+                restartCollectionJob(id: "${jobId}") {
                     id
                     status
                 }
             }
-        }
-    `);
+        `,
+    { transaction }
+  );
 
-const deleteCollectionJobByMutation = async () =>
-    await mutate(`
-        mutation {
-            deleteCollectionJob(id: "${jobId}") 
+const retryCanceledCollectionJobByMutation = async (jobId, { transaction }) =>
+  await mutate(
+    `
+  mutation {
+    collectionJob(id: "${jobId}") {
+      retryCanceledCollections {
+        id
+        status
+        testStatus {
+          status
         }
-    `);
+      }
+    }
+  }  `,
+    { transaction }
+  );
+const cancelCollectionJobByMutation = async (jobId, { transaction }) =>
+  await mutate(
+    `
+            mutation {
+                collectionJob(id: "${jobId}") {
+                    cancelCollectionJob {
+                        id
+                        status
+                    }
+                }
+            }
+        `,
+    { transaction }
+  );
+
+const deleteCollectionJobByMutation = async (jobId, { transaction }) =>
+  await mutate(
+    `
+            mutation {
+                deleteCollectionJob(id: "${jobId}")
+            }
+        `,
+    { transaction }
+  );
+
+const createCollectionJobsFromPreviousVersionMutation = async (
+  atVersionId,
+  { transaction }
+) =>
+  await mutate(
+    `
+            mutation {
+                createCollectionJobsFromPreviousAtVersion(atVersionId: "${atVersionId}") {
+                    collectionJobs {
+                        id
+                        status
+                        testStatus {
+                            status
+                        }
+                        testPlanRun {
+                            tester {
+                                isBot
+                            }
+                            testPlanReport {
+                                id
+                                markedFinalAt
+                                at {
+                                    id
+                                    name
+                                }
+                                exactAtVersion {
+                                    id
+                                    name
+                                }
+                                testPlanVersion {
+                                    id
+                                    title
+                                }
+                            }
+                        }
+                    }
+                    message
+                }
+            }
+        `,
+    { transaction }
+  );
+
+const getJobSecret = async (jobId, { transaction }) => {
+  const job = await getCollectionJobById({ id: jobId, transaction });
+  return job.secret;
+};
 
 describe('Automation controller', () => {
-    it('should schedule a new job', async () => {
-        await dbCleaner(async () => {
-            const job = await scheduleCollectionJobByMutation();
-            // get job from result of graphql mutation
-            const { scheduleCollectionJob: storedJob } = job;
-            expect(storedJob).not.toEqual(undefined);
-            expect(storedJob.id).toEqual(jobId);
-            expect(storedJob.status).toEqual('QUEUED');
-            expect(storedJob.id).toEqual(jobId);
-            expect(storedJob.status).toEqual('QUEUED');
-            expect(storedJob.testPlanRun.testPlanReport.id).toEqual(
-                testPlanReportId
-            );
-            expect(storedJob.testPlanRun.testResults.length).toEqual(0);
-        });
-    });
-
-    it('should schedule a new job and correctly construct test data for automation scheduler', async () => {
-        await dbCleaner(async () => {
-            const axiosPostMock = jest.spyOn(axios, 'post').mockResolvedValue({
-                data: { id: '999', status: 'QUEUED' }
-            });
-
-            const {
-                testPlanReport: {
-                    runnableTests,
-                    testPlanVersion: {
-                        gitSha: testPlanVersionGitSha,
-                        testPlan: { directory: testPlanName }
-                    }
-                }
-            } = await query(`
-                query {
-                    testPlanReport(id: "${testPlanReportId}") {
-                        runnableTests {
-                            id
-                        }
-                        testPlanVersion {
-                            testPlan {
-                                directory
-                            }
-                            gitSha
-                        }
-                    }
-                }
-            `);
-
-            const testIds = runnableTests.map(({ id }) => id);
-
-            const expectedRequestBody = {
-                testPlanVersionGitSha,
-                testIds,
-                testPlanName,
-                jobId
-            };
-
-            await scheduleCollectionJobByMutation();
-
-            expect(axiosPostMock).toHaveBeenCalledWith(
-                `${process.env.AUTOMATION_SCHEDULER_URL}/jobs/new`,
-                expectedRequestBody,
-                {
-                    headers: {
-                        'x-automation-secret':
-                            process.env.AUTOMATION_SCHEDULER_SECRET
-                    },
-                    timeout: 1000
-                }
-            );
-
-            axiosPostMock.mockRestore();
-        });
-    });
-
-    it('should cancel a job', async () => {
-        await dbCleaner(async () => {
-            await scheduleCollectionJobByMutation();
-            const {
-                collectionJob: { cancelCollectionJob: cancelledCollectionJob }
-            } = await cancelCollectionJobByMutation();
-
-            expect(cancelledCollectionJob).toEqual({
-                id: jobId,
-                status: 'CANCELLED'
-            });
-            const { collectionJob: storedCollectionJob } =
-                await getTestCollectionJob();
-            expect(storedCollectionJob.id).toEqual(jobId);
-            expect(storedCollectionJob.status).toEqual('CANCELLED');
-        });
-    });
-
-    it('should gracefully reject request to cancel a job that does not exist', async () => {
-        expect.assertions(1); // Make sure an assertion is made
-        await expect(cancelCollectionJobByMutation()).rejects.toThrow(
-            'Could not find collection job with id 2'
+  it('should schedule a new job', async () => {
+    await dbCleaner(async transaction => {
+      const job = await scheduleCollectionJobByMutation({ transaction });
+      // get job from result of graphql mutation
+      const { scheduleCollectionJob: storedJob } = job;
+      expect(storedJob).not.toEqual(undefined);
+      expect(storedJob.status).toEqual('QUEUED');
+      expect(storedJob.testPlanRun.testPlanReport.id).toEqual(testPlanReportId);
+      expect(storedJob.testPlanRun.testResults.length).toEqual(0);
+      const collectionJob = await getCollectionJobById({
+        id: storedJob.id,
+        transaction
+      });
+      const tests =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion.tests.filter(
+          test => test.at.key === 'voiceover_macos'
         );
+      // check testIds - order doesn't matter, so we sort them
+      expect(
+        startCollectionJobSimulation.lastCallParams.testIds.sort()
+      ).toEqual(tests.map(test => test.id).sort());
     });
+  });
 
-    it('should restart a job', async () => {
-        await dbCleaner(async () => {
-            await scheduleCollectionJobByMutation();
-            const { restartCollectionJob: collectionJob } =
-                await restartCollectionJobByMutation();
-            expect(collectionJob).not.toBe(undefined);
-            expect(collectionJob).toEqual({
-                id: jobId,
-                status: 'QUEUED'
-            });
-            const { collectionJob: storedCollectionJob } =
-                await getTestCollectionJob();
-            expect(storedCollectionJob.id).toEqual(jobId);
-            expect(storedCollectionJob.status).toEqual('QUEUED');
+  it('should cancel a job and all remaining tests', async () => {
+    await dbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const {
+        collectionJob: { cancelCollectionJob: cancelledCollectionJob }
+      } = await cancelCollectionJobByMutation(job.id, { transaction });
+
+      expect(cancelledCollectionJob.status).toEqual('CANCELLED');
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.status).toEqual('CANCELLED');
+      for (const test of storedCollectionJob.testStatus) {
+        expect(test.status).toEqual('CANCELLED');
+      }
+    });
+  });
+
+  it('should retry a cancelled job with only remaining tests', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
+      const secret = await getJobSecret(collectionJob.id, { transaction });
+
+      // start "RUNNING" the job
+      const response1 = await sessionAgent
+        .post(`/api/jobs/${collectionJob.id}`)
+        .send({ status: 'RUNNING' })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response1.statusCode).toBe(200);
+
+      // simulate a response for a test
+      const automatedTestResponse = 'AUTOMATED TEST RESPONSE';
+      const ats = await AtLoader().getAll({ transaction });
+      const browsers = await BrowserLoader().getAll({ transaction });
+      const at = ats.find(
+        at => at.id === collectionJob.testPlanRun.testPlanReport.at.id
+      );
+      const browser = browsers.find(
+        browser =>
+          browser.id === collectionJob.testPlanRun.testPlanReport.browser.id
+      );
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const selectedTestIndex = 2;
+
+      const selectedTest = tests[selectedTestIndex];
+      const selectedTestRowNumber = selectedTest.rowNumber;
+
+      const numberOfScenarios = selectedTest.scenarios.filter(
+        scenario => scenario.atId === at.id
+      ).length;
+      const response2 = await sessionAgent
+        .post(`/api/jobs/${collectionJob.id}/test/${selectedTestRowNumber}`)
+        .send({
+          capabilities: {
+            atName: at.name,
+            atVersion: at.atVersions[0].name,
+            browserName: browser.name,
+            browserVersion: browser.browserVersions[0].name
+          },
+          responses: new Array(numberOfScenarios).fill(automatedTestResponse)
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response2.statusCode).toBe(200);
+      // cancel the job
+      const {
+        collectionJob: { cancelCollectionJob: cancelledCollectionJob }
+      } = await cancelCollectionJobByMutation(collectionJob.id, {
+        transaction
+      });
+
+      // check canceled status
+
+      expect(cancelledCollectionJob.status).toEqual('CANCELLED');
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        collectionJob.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.status).toEqual('CANCELLED');
+      for (const test of storedCollectionJob.testStatus) {
+        const expectedStatus =
+          test.test.id == selectedTest.id ? 'COMPLETED' : 'CANCELLED';
+        expect(test.status).toEqual(expectedStatus);
+      }
+
+      // retry job
+      const data = await retryCanceledCollectionJobByMutation(
+        collectionJob.id,
+        { transaction }
+      );
+      expect(data.collectionJob.retryCanceledCollections.status).toBe('QUEUED');
+      const { collectionJob: restartedCollectionJob } =
+        await getTestCollectionJob(collectionJob.id, { transaction });
+      // check restarted status
+      expect(restartedCollectionJob.status).toEqual('QUEUED');
+      for (const test of restartedCollectionJob.testStatus) {
+        const expectedStatus =
+          test.test.id == selectedTest.id ? 'COMPLETED' : 'QUEUED';
+        expect(test.status).toEqual(expectedStatus);
+      }
+      const expectedTests = tests.filter(
+        test => test.at.key === 'voiceover_macos' && test.id != selectedTest.id
+      );
+      // check testIds - order doesn't matter, so we sort them
+      expect(
+        startCollectionJobSimulation.lastCallParams.testIds.sort()
+      ).toEqual(expectedTests.map(test => test.id).sort());
+    });
+  });
+
+  it('should gracefully reject request to cancel a job that does not exist', async () => {
+    await dbCleaner(async transaction => {
+      expect.assertions(1); // Make sure an assertion is made
+      await expect(
+        cancelCollectionJobByMutation(2, { transaction })
+      ).rejects.toThrow('Could not find collection job with id 2');
+    });
+  });
+
+  it('should restart a job', async () => {
+    await dbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+
+      const { restartCollectionJob: collectionJob } =
+        await restartCollectionJobByMutation(job.id, { transaction });
+
+      expect(collectionJob).not.toBe(undefined);
+      expect(collectionJob).toEqual({
+        id: job.id,
+        status: 'QUEUED'
+      });
+
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('QUEUED');
+    });
+  });
+
+  it('should gracefully reject restarting a job that does not exist', async () => {
+    await dbCleaner(async transaction => {
+      const { restartCollectionJob: res } =
+        await restartCollectionJobByMutation(2, { transaction });
+      expect(res).toEqual(null);
+    });
+  });
+
+  it('should not update a job status without verification', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .set('x-transaction-id', transaction.id);
+      expect(response.body).toEqual({
+        error: 'Unauthorized'
+      });
+      expect(response.statusCode).toBe(403);
+    });
+  });
+
+  it('should fail to update a job status with invalid status', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'INVALID' })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(400);
+      expect(response.body).toEqual({
+        error: 'Invalid status: INVALID'
+      });
+    });
+  });
+
+  it('should fail to update a job status for a non-existent jobId', async () => {
+    const response = await sessionAgent
+      .post(`/api/jobs/${444}`)
+      .send({ status: 'RUNNING' })
+      .set('x-automation-secret', process.env.AUTOMATION_SCHEDULER_SECRET);
+    expect(response.statusCode).toBe(404);
+    expect(response.body).toEqual({
+      error: `Could not find job with jobId: ${444}`
+    });
+  });
+
+  it('should update a job status with verification', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING' })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      const { body } = response;
+      expect(response.statusCode).toBe(200);
+      expect(body.id).toEqual(parseInt(job.id));
+      expect(body.status).toEqual('RUNNING');
+      expect(body).toHaveProperty('testPlanRunId');
+      expect(body.testPlanRun.testPlanReportId).toEqual(
+        parseInt(testPlanReportId)
+      );
+
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('RUNNING');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(null);
+      expect(storedCollectionJob.testPlanRun.testPlanReport.id).toEqual(
+        testPlanReportId
+      );
+    });
+  });
+
+  it('should update a job externalLogsUrl with verification', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({
+          status: 'CANCELLED',
+          externalLogsUrl: 'https://www.aol.com/'
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      const { body } = response;
+      expect(response.statusCode).toBe(200);
+      expect(body.id).toEqual(parseInt(job.id));
+      expect(body.status).toEqual('CANCELLED');
+      expect(body).toHaveProperty('testPlanRunId');
+      expect(body.testPlanRun.testPlanReportId).toEqual(
+        parseInt(testPlanReportId)
+      );
+
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('CANCELLED');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(
+        'https://www.aol.com/'
+      );
+      expect(storedCollectionJob.testPlanRun.testPlanReport.id).toEqual(
+        testPlanReportId
+      );
+    });
+  });
+
+  it('should update job results', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
+      await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING' })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      const automatedTestResponse = 'AUTOMATED TEST RESPONSE';
+      const ats = await AtLoader().getAll({ transaction });
+      const browsers = await BrowserLoader().getAll({ transaction });
+      const at = ats.find(
+        at => at.id === collectionJob.testPlanRun.testPlanReport.at.id
+      );
+      const browser = browsers.find(
+        browser =>
+          browser.id === collectionJob.testPlanRun.testPlanReport.browser.id
+      );
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const selectedTestIndex = 2;
+
+      const selectedTest = tests[selectedTestIndex];
+      const selectedTestRowNumber = selectedTest.rowNumber;
+
+      const numberOfScenarios = selectedTest.scenarios.filter(
+        scenario => scenario.atId === at.id
+      ).length;
+      const response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTestRowNumber}`)
+        .send({
+          capabilities: {
+            atName: at.name,
+            atVersion: at.atVersions[0].name,
+            browserName: browser.name,
+            browserVersion: browser.browserVersions[0].name
+          },
+          responses: new Array(numberOfScenarios).fill(automatedTestResponse)
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+      const storedTestPlanRun = await getTestPlanRun(
+        collectionJob.testPlanRun.id,
+        { transaction }
+      );
+      const { testResults } = storedTestPlanRun.testPlanRun;
+      testResults.forEach(testResult => {
+        expect(testResult.test.id).toEqual(selectedTest.id);
+        expect(testResult.atVersion.name).toEqual(at.atVersions[0].name);
+        expect(testResult.browserVersion.name).toEqual(
+          browser.browserVersions[0].name
+        );
+        testResult.scenarioResults.forEach(scenarioResult => {
+          expect(scenarioResult.output).toEqual(automatedTestResponse);
+          scenarioResult.assertionResults.forEach(assertionResult => {
+            expect(assertionResult.passed).toEqual(null);
+            expect(assertionResult.failedReason).toEqual(
+              'AUTOMATED_OUTPUT_DIFFERS'
+            );
+          });
+          scenarioResult.negativeSideEffects?.forEach(negativeSideEffect => {
+            expect(negativeSideEffect.id).toEqual('OTHER');
+            expect(negativeSideEffect.details).toEqual(null);
+          });
         });
+      });
+      // also marks status for test as COMPLETED
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('RUNNING');
+      const testStatus = storedCollectionJob.testStatus.find(
+        status => status.test.id === selectedTest.id
+      );
+      expect(testStatus.status).toEqual(COLLECTION_JOB_STATUS.COMPLETED);
     });
+  });
 
-    it('should gracefully reject restarting a job that does not exist', async () => {
-        const { restartCollectionJob: res } =
-            await restartCollectionJobByMutation();
-        expect(res).toEqual(null);
-    });
-
-    it('should not update a job status without verification', async () => {
-        await dbCleaner(async () => {
-            await scheduleCollectionJobByMutation();
-            const response = await sessionAgent.post(
-                `/api/jobs/${jobId}/update`
-            );
-            expect(response.statusCode).toBe(403);
-            expect(response.body).toEqual({
-                error: 'Unauthorized'
-            });
+  it('should update job results with decimal presentationNumber', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({
+          transaction,
+          reportId: '19'
         });
-    });
+      const secret = await getJobSecret(job.id, { transaction });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
+      await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING' })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      const automatedTestResponse = 'AUTOMATED TEST RESPONSE';
+      const ats = await AtLoader().getAll({ transaction });
+      const browsers = await BrowserLoader().getAll({ transaction });
+      const at = ats.find(
+        at => at.id === collectionJob.testPlanRun.testPlanReport.at.id
+      );
+      const browser = browsers.find(
+        browser =>
+          browser.id === collectionJob.testPlanRun.testPlanReport.browser.id
+      );
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const testResultsNumber = collectionJob.testPlanRun.testResults.length;
+      const selectedTest = tests.find(
+        test => test.rowNumber === 14.1 && test.at.key === 'nvda'
+      );
+      expect(selectedTest).toBeDefined();
 
-    it('should fail to update a job status with invalid status', async () => {
-        await dbCleaner(async () => {
-            await scheduleCollectionJobByMutation();
-            const response = await sessionAgent
-                .post(`/api/jobs/${jobId}/update`)
-                .send({ status: 'INVALID' })
-                .set(
-                    'x-automation-secret',
-                    process.env.AUTOMATION_SCHEDULER_SECRET
-                );
-            expect(response.statusCode).toBe(400);
-            expect(response.body).toEqual({
-                error: 'Invalid status: INVALID'
-            });
+      const numberOfScenarios = selectedTest.scenarios.filter(
+        scenario => scenario.atId === at.id
+      ).length;
+
+      const response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTest.rowNumber}`)
+        .send({
+          capabilities: {
+            atName: at.name,
+            atVersion: at.atVersions[0].name,
+            browserName: browser.name,
+            browserVersion: browser.browserVersions[0].name
+          },
+          responses: new Array(numberOfScenarios).fill(automatedTestResponse)
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+      const storedTestPlanRun = await getTestPlanRun(
+        collectionJob.testPlanRun.id,
+        { transaction }
+      );
+      const { testResults } = storedTestPlanRun.testPlanRun;
+      expect(testResults.length).toEqual(testResultsNumber + 1);
+      testResults.forEach(testResult => {
+        expect(testResult.test.id).toEqual(selectedTest.id);
+        expect(testResult.atVersion.name).toEqual(at.atVersions[0].name);
+        expect(testResult.browserVersion.name).toEqual(
+          browser.browserVersions[0].name
+        );
+        testResult.scenarioResults.forEach(scenarioResult => {
+          expect(scenarioResult.output).toEqual(automatedTestResponse);
+          scenarioResult.assertionResults.forEach(assertionResult => {
+            expect(assertionResult.passed).toEqual(null);
+            expect(assertionResult.failedReason).toEqual(
+              'AUTOMATED_OUTPUT_DIFFERS'
+            );
+          });
+          scenarioResult.negativeSideEffects?.forEach(negativeSideEffect => {
+            expect(negativeSideEffect.id).toEqual('OTHER');
+            expect(negativeSideEffect.details).toEqual(null);
+          });
         });
+      });
+      // also marks status for test as COMPLETED
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('RUNNING');
+      const testStatus = storedCollectionJob.testStatus.find(
+        status => status.test.id === selectedTest.id
+      );
+      expect(testStatus.status).toEqual(COLLECTION_JOB_STATUS.COMPLETED);
     });
+  });
 
-    it('should fail to update a job status for a non-existent jobId', async () => {
-        const response = await sessionAgent
-            .post(`/api/jobs/${jobId}/update`)
-            .send({ status: 'RUNNING' })
-            .set(
-                'x-automation-secret',
-                process.env.AUTOMATION_SCHEDULER_SECRET
-            );
-        expect(response.statusCode).toBe(404);
-        expect(response.body).toEqual({
-            error: `Could not find job with jobId: ${jobId}`
+  it('should properly handle per-test status updates without capabilities present', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
+      // flag overall job as RUNNING
+      const externalLogsUrl = 'https://example.com/test/log/url';
+      await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING', externalLogsUrl })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const selectedTestIndex = 2;
+      const selectedTest = tests[selectedTestIndex];
+      const selectedTestRowNumber = selectedTest.rowNumber;
+      let response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTestRowNumber}`)
+        .send({
+          status: COLLECTION_JOB_STATUS.RUNNING
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      let { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('RUNNING');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      let foundStatus = false;
+      for (const testStatus of storedCollectionJob.testStatus) {
+        let expectedStatus = COLLECTION_JOB_STATUS.QUEUED;
+        if (testStatus.test.id === selectedTest.id) {
+          foundStatus = true;
+          expectedStatus = COLLECTION_JOB_STATUS.RUNNING;
+        }
+        expect(testStatus.status).toEqual(expectedStatus);
+      }
+      expect(foundStatus).toEqual(true);
+
+      // check that putting this test into ERROR and sending an overall
+      // collection job ERROR will properly update things
+      response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTestRowNumber}`)
+        .send({
+          status: COLLECTION_JOB_STATUS.ERROR
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({
+          // avoiding sending externalLogsUrl here to test that when
+          // missing it is not overwritten/emptied.
+          status: COLLECTION_JOB_STATUS.ERROR
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      storedCollectionJob = (
+        await getTestCollectionJob(job.id, { transaction })
+      ).collectionJob;
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('ERROR');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      foundStatus = false;
+      for (const testStatus of storedCollectionJob.testStatus) {
+        let expectedStatus = COLLECTION_JOB_STATUS.CANCELLED;
+        if (testStatus.test.id === selectedTest.id) {
+          foundStatus = true;
+          expectedStatus = COLLECTION_JOB_STATUS.ERROR;
+        }
+        expect(testStatus.status).toEqual(expectedStatus);
+      }
+      expect(foundStatus).toEqual(true);
+    });
+  });
+
+  it('should convert RUNNING test status to ERROR when job state becomes ERROR', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
+      // flag overall job as RUNNING
+      const externalLogsUrl = 'https://example.com/test/log/url';
+      await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING', externalLogsUrl })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const selectedTestIndex = 2;
+      const selectedTest = tests[selectedTestIndex];
+      const selectedTestRowNumber = selectedTest.rowNumber;
+      let response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTestRowNumber}`)
+        .send({
+          status: COLLECTION_JOB_STATUS.RUNNING
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      let { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('RUNNING');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      let foundStatus = false;
+      for (const testStatus of storedCollectionJob.testStatus) {
+        let expectedStatus = COLLECTION_JOB_STATUS.QUEUED;
+        if (testStatus.test.id === selectedTest.id) {
+          foundStatus = true;
+          expectedStatus = COLLECTION_JOB_STATUS.RUNNING;
+        }
+        expect(testStatus.status).toEqual(expectedStatus);
+      }
+      expect(foundStatus).toEqual(true);
+
+      // Leave our test RUNNING but ERROR the job
+
+      response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({
+          // avoiding sending externalLogsUrl here to test that when
+          // missing it is not overwritten/emptied.
+          status: COLLECTION_JOB_STATUS.ERROR
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      storedCollectionJob = (
+        await getTestCollectionJob(job.id, { transaction })
+      ).collectionJob;
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('ERROR');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      foundStatus = false;
+      for (const testStatus of storedCollectionJob.testStatus) {
+        let expectedStatus = COLLECTION_JOB_STATUS.CANCELLED;
+        if (testStatus.test.id === selectedTest.id) {
+          foundStatus = true;
+          expectedStatus = COLLECTION_JOB_STATUS.ERROR;
+        }
+        expect(testStatus.status).toEqual(expectedStatus);
+      }
+      expect(foundStatus).toEqual(true);
+    });
+  });
+
+  it('should convert RUNNING test status to CANCELLED when job state becomes CANCELLED', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
+      // flag overall job as RUNNING
+      const externalLogsUrl = 'https://example.com/test/log/url';
+      await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING', externalLogsUrl })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const selectedTestIndex = 2;
+      const selectedTest = tests[selectedTestIndex];
+      const selectedTestRowNumber = selectedTest.rowNumber;
+      let response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTestRowNumber}`)
+        .send({
+          status: COLLECTION_JOB_STATUS.RUNNING
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      let { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('RUNNING');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      let foundStatus = false;
+      for (const testStatus of storedCollectionJob.testStatus) {
+        let expectedStatus = COLLECTION_JOB_STATUS.QUEUED;
+        if (testStatus.test.id === selectedTest.id) {
+          foundStatus = true;
+          expectedStatus = COLLECTION_JOB_STATUS.RUNNING;
+        }
+        expect(testStatus.status).toEqual(expectedStatus);
+      }
+      expect(foundStatus).toEqual(true);
+
+      // Leave our test RUNNING but CANCELLED the job
+
+      response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({
+          // avoiding sending externalLogsUrl here to test that when
+          // missing it is not overwritten/emptied.
+          status: COLLECTION_JOB_STATUS.CANCELLED
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      storedCollectionJob = (
+        await getTestCollectionJob(job.id, { transaction })
+      ).collectionJob;
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('CANCELLED');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      for (const testStatus of storedCollectionJob.testStatus) {
+        expect(testStatus.status).toEqual(COLLECTION_JOB_STATUS.CANCELLED);
+      }
+    });
+  });
+
+  it('should convert RUNNING test status to CANCELLED when job state becomes COMPLETED', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const secret = await getJobSecret(job.id, { transaction });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
+      // flag overall job as RUNNING
+      const externalLogsUrl = 'https://example.com/test/log/url';
+      let response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING', externalLogsUrl })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+
+      expect(response.statusCode).toBe(200);
+
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const selectedTestIndex = 2;
+      const selectedTest = tests[selectedTestIndex];
+      const selectedTestRowNumber = selectedTest.rowNumber;
+      response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTestRowNumber}`)
+        .send({
+          status: COLLECTION_JOB_STATUS.RUNNING
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      let { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('RUNNING');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      let foundStatus = false;
+      for (const testStatus of storedCollectionJob.testStatus) {
+        let expectedStatus = COLLECTION_JOB_STATUS.QUEUED;
+        if (testStatus.test.id === selectedTest.id) {
+          foundStatus = true;
+          expectedStatus = COLLECTION_JOB_STATUS.RUNNING;
+        }
+        expect(testStatus.status).toEqual(expectedStatus);
+      }
+      expect(foundStatus).toEqual(true);
+
+      // Leave our test RUNNING but COMPLETED the job
+
+      response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({
+          // avoiding sending externalLogsUrl here to test that when
+          // missing it is not overwritten/emptied.
+          status: COLLECTION_JOB_STATUS.COMPLETED
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      storedCollectionJob = (
+        await getTestCollectionJob(job.id, { transaction })
+      ).collectionJob;
+      expect(storedCollectionJob.id).toEqual(job.id);
+      expect(storedCollectionJob.status).toEqual('COMPLETED');
+      expect(storedCollectionJob.externalLogsUrl).toEqual(externalLogsUrl);
+      foundStatus = false;
+      for (const testStatus of storedCollectionJob.testStatus) {
+        let expectedStatus = COLLECTION_JOB_STATUS.CANCELLED;
+        if (testStatus.test.id === selectedTest.id) {
+          foundStatus = true;
+          expectedStatus = COLLECTION_JOB_STATUS.CANCELLED;
+        }
+        expect(testStatus.status).toEqual(expectedStatus);
+      }
+      expect(foundStatus).toEqual(true);
+    });
+  });
+
+  it('should copy assertion results when updating with results that match historical results', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      const context = getGraphQLContext({
+        req: {
+          session: { user: { roles: [{ name: 'ADMIN' }] } },
+          transaction
+        }
+      });
+
+      // Start by getting historical results for comparing later
+      // Use a finalized RECOMMENDED report
+      const finalizedTestPlanVersion = await markAsFinalResolver(
+        { parentContext: { id: '25' } },
+        {},
+        context
+      );
+
+      const { testPlanReport } = await getTestPlanReport(
+        finalizedTestPlanVersion.testPlanReport.id,
+        { transaction }
+      );
+
+      const selectedTestIndex = 0;
+      const { at, browser } = testPlanReport;
+
+      const historicalTestResult =
+        testPlanReport.finalizedTestResults[selectedTestIndex];
+
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({
+          transaction,
+          reportId: '25' // Use the same report ID as our historical report
         });
-    });
+      const collectionJob = await getCollectionJobById({
+        id: job.id,
+        transaction
+      });
 
-    it('should update a job status with verification', async () => {
-        await dbCleaner(async () => {
-            await scheduleCollectionJobByMutation();
-            const response = await sessionAgent
-                .post(`/api/jobs/${jobId}/update`)
-                .send({ status: 'RUNNING' })
-                .set(
-                    'x-automation-secret',
-                    process.env.AUTOMATION_SCHEDULER_SECRET
-                );
-            const { body } = response;
-            expect(response.statusCode).toBe(200);
-            expect(body.id).toEqual(jobId);
-            expect(body.status).toEqual('RUNNING');
-            expect(body).toHaveProperty('testPlanRunId');
-            expect(body.testPlanRun.testPlanReportId).toEqual(
-                parseInt(testPlanReportId)
-            );
+      const { tests } =
+        collectionJob.testPlanRun.testPlanReport.testPlanVersion;
+      const selectedTest = tests.find(
+        t => t.id === historicalTestResult?.test?.id
+      );
+      expect(selectedTest).toBeDefined();
+      const selectedTestRowNumber = selectedTest.rowNumber;
 
-            const { collectionJob: storedCollectionJob } =
-                await getTestCollectionJob();
-            expect(storedCollectionJob.id).toEqual(jobId);
-            expect(storedCollectionJob.status).toEqual('RUNNING');
-            expect(storedCollectionJob.externalLogsUrl).toEqual(null);
-            expect(storedCollectionJob.testPlanRun.testPlanReport.id).toEqual(
-                testPlanReportId
+      const secret = await getJobSecret(job.id, { transaction });
+
+      let response = await sessionAgent
+        .post(`/api/jobs/${job.id}`)
+        .send({ status: 'RUNNING' })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      response = await sessionAgent
+        .post(`/api/jobs/${job.id}/test/${selectedTestRowNumber}`)
+        .send({
+          capabilities: {
+            atName: at.name,
+            atVersion: testPlanReport.exactAtVersion.name,
+            browserName: browser.name,
+            browserVersion: browser.browserVersions[0].name
+          },
+          responses: historicalTestResult?.scenarioResults.map(sr => sr.output)
+        })
+        .set('x-automation-secret', secret)
+        .set('x-transaction-id', transaction.id);
+      expect(response.statusCode).toBe(200);
+
+      const storedTestPlanRun = await getTestPlanRun(
+        collectionJob.testPlanRun.id,
+        { transaction }
+      );
+
+      const { testResults } = storedTestPlanRun.testPlanRun;
+
+      testResults.forEach(testResult => {
+        expect(testResult.test.id).toEqual(historicalTestResult.test.id);
+        expect(testResult.atVersion.name).toEqual(
+          testPlanReport.exactAtVersion.name
+        );
+        expect(testResult.browserVersion.name).toEqual(
+          browser.browserVersions[0].name
+        );
+        testResult.scenarioResults.forEach(scenarioResult => {
+          const matchedHistoricalScenario =
+            historicalTestResult.scenarioResults.find(
+              hs => hs.output === scenarioResult.output
             );
+          expect(matchedHistoricalScenario).toBeDefined();
+          const byId = Object.fromEntries(
+            matchedHistoricalScenario.assertionResults.map(ar => [
+              String(ar.assertion?.id ?? ar.assertionId),
+              ar
+            ])
+          );
+          scenarioResult.assertionResults.forEach(assertionResult => {
+            const hist = byId[String(assertionResult.assertion.id)];
+            expect(assertionResult.passed).toEqual(hist?.passed);
+            expect(assertionResult.failedReason).toEqual(hist?.failedReason);
+          });
         });
+      });
     });
+  });
 
-    it('should update a job externalLogsUrl with verification', async () => {
-        await dbCleaner(async () => {
-            await scheduleCollectionJobByMutation();
-            const response = await sessionAgent
-                .post(`/api/jobs/${jobId}/update`)
-                .send({
-                    status: 'CANCELLED',
-                    externalLogsUrl: 'https://www.aol.com/'
-                })
-                .set(
-                    'x-automation-secret',
-                    process.env.AUTOMATION_SCHEDULER_SECRET
-                );
-            const { body } = response;
-            expect(response.statusCode).toBe(200);
-            expect(body.id).toEqual(jobId);
-            expect(body.status).toEqual('CANCELLED');
-            expect(body).toHaveProperty('testPlanRunId');
-            expect(body.testPlanRun.testPlanReportId).toEqual(
-                parseInt(testPlanReportId)
-            );
+  it('should delete a job', async () => {
+    await dbCleaner(async transaction => {
+      const { scheduleCollectionJob: job } =
+        await scheduleCollectionJobByMutation({ transaction });
+      const { collectionJob: storedCollectionJob } = await getTestCollectionJob(
+        job.id,
+        { transaction }
+      );
+      expect(storedCollectionJob.id).toEqual(job.id);
 
-            const { collectionJob: storedCollectionJob } =
-                await getTestCollectionJob();
-            expect(storedCollectionJob.id).toEqual(jobId);
-            expect(storedCollectionJob.status).toEqual('CANCELLED');
-            expect(storedCollectionJob.externalLogsUrl).toEqual(
-                'https://www.aol.com/'
-            );
-            expect(storedCollectionJob.testPlanRun.testPlanReport.id).toEqual(
-                testPlanReportId
-            );
-        });
+      const res = await deleteCollectionJobByMutation(job.id, {
+        transaction
+      });
+      expect(res).toEqual({
+        deleteCollectionJob: 1
+      });
+
+      const { collectionJob: deletedCollectionJob } =
+        await getTestCollectionJob(job.id, { transaction });
+      expect(deletedCollectionJob).toEqual(null);
     });
+  });
 
-    it('should update job results', async () => {
-        await dbCleaner(async () => {
-            const { scheduleCollectionJob: job } =
-                await scheduleCollectionJobByMutation();
-            const collectionJob = await getCollectionJobById(job.id);
-            await sessionAgent
-                .post(`/api/jobs/${jobId}/update`)
-                .send({ status: 'RUNNING' })
-                .set(
-                    'x-automation-secret',
-                    process.env.AUTOMATION_SCHEDULER_SECRET
-                );
-            const automatedTestResponse = 'AUTOMATED TEST RESPONSE';
-            const { at, browser } = collectionJob.testPlanRun.testPlanReport;
-            const { tests } =
-                collectionJob.testPlanRun.testPlanReport.testPlanVersion;
-            const testResultsNumber =
-                collectionJob.testPlanRun.testResults.length;
-            const selectedTestIndex = 0;
-            const selectedTestRowNumber = 1;
+  it('should create collection jobs from previous AT version', async () => {
+    await apiServer.sessionAgentDbCleaner(async transaction => {
+      //  VoiceOver
+      const targetAt = await getAtById({ id: 3, transaction });
+      expect(targetAt).toBeDefined();
 
-            const selectedTest = tests[selectedTestIndex];
-            const numberOfScenarios = selectedTest.scenarios.filter(
-                scenario => scenario.atId === at.id
-            ).length;
-            const response = await sessionAgent
-                .post(`/api/jobs/${jobId}/result`)
-                .send({
-                    testCsvRow: selectedTestRowNumber,
-                    atVersionName: at.atVersions[0].name,
-                    browserVersionName: browser.browserVersions[0].name,
-                    responses: new Array(numberOfScenarios).fill(
-                        automatedTestResponse
-                    )
-                })
-                .set(
-                    'x-automation-secret',
-                    process.env.AUTOMATION_SCHEDULER_SECRET
-                );
-            expect(response.statusCode).toBe(200);
-            const storedTestPlanRun = await getTestPlanRun(
-                collectionJob.testPlanRun.id
-            );
+      const currentAtVersion = await getAtVersionByQuery({
+        where: {
+          atId: 3,
+          name: '14.0'
+        },
+        transaction
+      });
+      expect(currentAtVersion).toBeDefined();
 
-            const { testResults } = storedTestPlanRun.testPlanRun;
-            expect(testResults.length).toEqual(testResultsNumber + 1);
-            testResults.forEach(testResult => {
-                expect(testResult.test.id).toEqual(selectedTest.id);
-                expect(testResult.atVersion.name).toEqual(
-                    at.atVersions[0].name
-                );
-                expect(testResult.browserVersion.name).toEqual(
-                    browser.browserVersions[0].name
-                );
-                testResult.scenarioResults.forEach(scenarioResult => {
-                    expect(scenarioResult.output).toEqual(
-                        automatedTestResponse
-                    );
-                    scenarioResult.assertionResults.forEach(assertionResult => {
-                        expect(assertionResult.passed).toEqual(false);
-                        expect(assertionResult.failedReason).toEqual(
-                            'AUTOMATED_OUTPUT'
-                        );
-                    });
-                    scenarioResult.unexpectedBehaviors?.forEach(
-                        unexpectedBehavior => {
-                            expect(unexpectedBehavior.id).toEqual('OTHER');
-                            expect(
-                                unexpectedBehavior.otherUnexpectedBehaviorText
-                            ).toEqual(null);
-                        }
-                    );
-                });
-            });
-        });
+      const response = await createCollectionJobsFromPreviousVersionMutation(
+        currentAtVersion.id,
+        { transaction }
+      );
+      const result = response.createCollectionJobsFromPreviousAtVersion;
+
+      expect(result).toBeDefined();
+      const { collectionJobs } = result;
+      expect(Array.isArray(collectionJobs)).toBe(true);
+      expect(collectionJobs.length).toBe(4);
+
+      collectionJobs.forEach(job => {
+        const report = job.testPlanRun.testPlanReport;
+        expect(report.at.id.toString()).toBe('3');
+        expect(report.exactAtVersion.name).toBe('14.0');
+      });
     });
-
-    it('should copy assertion results when updating with results that match historical results', async () => {
-        await dbCleaner(async () => {
-            // Start by getting historical results for comparing later
-            // Test plan report used for test is in Draft so it
-            // must be markedAsFinal to have historical results
-            const finalizedTestPlanVersion = await markAsFinal(
-                {
-                    parentContext: { id: testPlanReportId }
-                },
-                null,
-                {
-                    user: {
-                        roles: [{ name: 'ADMIN' }]
-                    }
-                }
-            );
-
-            const { testPlanReport } = await getTestPlanReport(
-                finalizedTestPlanVersion.testPlanReport.id
-            );
-            const selectedTestIndex = 0;
-            const selectedTestRowNumber = 1;
-
-            const historicalTestResult =
-                testPlanReport.finalizedTestResults[selectedTestIndex];
-            expect(historicalTestResult).not.toEqual(undefined);
-            const historicalResponses =
-                historicalTestResult?.scenarioResults.map(
-                    scenarioResult => scenarioResult.output
-                );
-            const { atVersion, browserVersion } = historicalTestResult;
-
-            const { scheduleCollectionJob: job } =
-                await scheduleCollectionJobByMutation();
-            const collectionJob = await getCollectionJobById(job.id);
-            await sessionAgent
-                .post(`/api/jobs/${jobId}/update`)
-                .send({ status: 'RUNNING' })
-                .set(
-                    'x-automation-secret',
-                    process.env.AUTOMATION_SCHEDULER_SECRET
-                );
-
-            const response = await sessionAgent
-                .post(`/api/jobs/${jobId}/result`)
-                .send({
-                    testCsvRow: selectedTestRowNumber,
-                    atVersionName: atVersion.name,
-                    browserVersionName: browserVersion.name,
-                    responses: historicalResponses
-                })
-                .set(
-                    'x-automation-secret',
-                    process.env.AUTOMATION_SCHEDULER_SECRET
-                );
-            expect(response.statusCode).toBe(200);
-
-            const storedTestPlanRun = await getTestPlanRun(
-                collectionJob.testPlanRun.id
-            );
-
-            const { testResults } = storedTestPlanRun.testPlanRun;
-
-            testResults.forEach(testResult => {
-                expect(testResult.test.id).toEqual(
-                    historicalTestResult.test.id
-                );
-                expect(testResult.atVersion.name).toEqual(atVersion.name);
-                expect(testResult.browserVersion.name).toEqual(
-                    browserVersion.name
-                );
-                testResult.scenarioResults.forEach((scenarioResult, index) => {
-                    const historicalScenarioResult =
-                        historicalTestResult.scenarioResults[index];
-                    expect(scenarioResult.output).toEqual(
-                        historicalScenarioResult.output
-                    );
-
-                    scenarioResult.assertionResults.forEach(
-                        (assertionResult, index) => {
-                            const historicalAssertionResult =
-                                historicalScenarioResult.assertionResults[
-                                    index
-                                ];
-                            expect(assertionResult.passed).toEqual(
-                                historicalAssertionResult.passed
-                            );
-                            expect(assertionResult.failedReason).toEqual(
-                                historicalAssertionResult.failedReason
-                            );
-                        }
-                    );
-                    scenarioResult.unexpectedBehaviors?.forEach(
-                        (unexpectedBehavior, index) => {
-                            expect(unexpectedBehavior.id).toEqual(
-                                historicalScenarioResult.unexpectedBehaviors[
-                                    index
-                                ].id
-                            );
-                            expect(
-                                unexpectedBehavior.otherUnexpectedBehaviorText
-                            ).toEqual(
-                                historicalScenarioResult.unexpectedBehaviors[
-                                    index
-                                ].otherUnexpectedBehaviorText
-                            );
-                        }
-                    );
-                });
-            });
-        });
-    });
-
-    it('should delete a job', async () => {
-        await dbCleaner(async () => {
-            await scheduleCollectionJobByMutation();
-            const { collectionJob: storedCollectionJob } =
-                await getTestCollectionJob();
-            expect(storedCollectionJob.id).toEqual(jobId);
-
-            const res = await deleteCollectionJobByMutation();
-            expect(res).toEqual({
-                deleteCollectionJob: true
-            });
-
-            const { collectionJob: deletedCollectionJob } =
-                await getTestCollectionJob();
-            expect(deletedCollectionJob).toEqual(null);
-        });
-    });
+  });
 });

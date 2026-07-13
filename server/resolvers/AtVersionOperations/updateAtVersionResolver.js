@@ -1,16 +1,20 @@
 const { AuthenticationError } = require('apollo-server');
-const { updateAtVersionById } = require('../../models/services/AtService');
+const {
+  updateAtVersionById
+} = require('../../models/services/AtVersionService');
 
 const updateAtVersionResolver = async (
-    { parentContext: { id } },
-    { input },
-    { user }
+  { parentContext: { id } },
+  { input },
+  context
 ) => {
-    if (!user?.roles.find(role => role.name === 'ADMIN')) {
-        throw new AuthenticationError();
-    }
+  const { user, transaction } = context;
 
-    return await updateAtVersionById(id, input);
+  if (!user?.roles.find(role => role.name === 'ADMIN')) {
+    throw new AuthenticationError();
+  }
+
+  return await updateAtVersionById({ id, values: input, transaction });
 };
 
 module.exports = updateAtVersionResolver;

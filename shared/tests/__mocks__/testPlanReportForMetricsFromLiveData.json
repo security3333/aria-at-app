@@ -1,0 +1,2041 @@
+{
+  "id": "324",
+  "runnableTests": [
+    {
+      "id": "NDdiOeyIyIjoiMTYzNjMwIn0TAyMm",
+      "title": "Navigate forwards to a slider",
+      "rowNumber": 5,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-05-navForwardsToSlider-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "MWFlMeyIyIjoiMTYzNjMwIn0jU1OD",
+      "title": "Navigate backwards to a slider",
+      "rowNumber": 6,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-06-navBackToSlider-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "OTQzYeyIyIjoiMTYzNjMwIn0WIxNj",
+      "title": "Request information about a slider",
+      "rowNumber": 9,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-09-reqInfoAboutSlider-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "NGJiNeyIyIjoiMTYzNjMwIn0TBkNz",
+      "title": "Increment a slider by one step",
+      "rowNumber": 11,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-11-incrementSliderByOneStep-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "YWNhNeyIyIjoiMTYzNjMwIn0zQwZj",
+      "title": "Decrement a slider by one step",
+      "rowNumber": 13,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-13-decrementSliderByOneStep-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "Y2I1ZeyIyIjoiMTYzNjMwIn0jg4ZT",
+      "title": "Increment a slider by ten steps",
+      "rowNumber": 15,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-15-incrementSliderByTenSteps-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "NDYxZeyIyIjoiMTYzNjMwIn0mUzYz",
+      "title": "Decrement a slider by ten steps",
+      "rowNumber": 17,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-17-decrementSliderByTenSteps-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "MmI4ZeyIyIjoiMTYzNjMwIn0jQ3Mz",
+      "title": "Decrement a slider to the minimum value",
+      "rowNumber": 19,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-19-decrementSliderToMinimumValue-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    },
+    {
+      "id": "ZTVhMeyIyIjoiMTYzNjMwIn0TI3YT",
+      "title": "Increment a slider to the maximum value",
+      "rowNumber": 21,
+      "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-21-incrementSliderToMaximumValue-voiceover_macos.collected.html",
+      "testFormatVersion": 2
+    }
+  ],
+  "finalizedTestResults": [
+    {
+      "id": "YWQ5OeyIxMiI6Nzc2fQGQ0Yj",
+      "startedAt": "2024-12-11T17:00:08.023Z",
+      "completedAt": "2024-07-24T17:08:21.706Z",
+      "test": {
+        "id": "NDdiOeyIyIjoiMTYzNjMwIn0TAyMm",
+        "title": "Navigate forwards to a slider",
+        "rowNumber": 5,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-05-navForwardsToSlider-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "MDE1NeyIxMyI6IllXUTVPZXlJeE1pSTZOemMyZlFHUTBZaiJ9zAyZT",
+          "output": "\nRed\nYou are currently on a selectable text.\n128 Red slider\nYou are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+right",
+                "text": "Control+Option+Right Arrow",
+                "atOperatingMode": "defaultMode"
+              },
+              {
+                "id": "ctrl+opt+right",
+                "text": "Control+Option+Right Arrow",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "YzI0NeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9GE2Mj",
+              "passed": true,
+              "assertion": {
+                "id": "ZDRlNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQDExNm",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MjU3OeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9GI3ZG",
+              "passed": true,
+              "assertion": {
+                "id": "MDIzNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQGRlOT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MjUzNeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9DRmZD",
+              "passed": true,
+              "assertion": {
+                "id": "NDdjMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQzdmYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZTI3MeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ92RkNT",
+              "passed": false,
+              "assertion": {
+                "id": "OTBkNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTlmND",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "NTk4ZeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9jZiYj",
+              "passed": false,
+              "assertion": {
+                "id": "MGMyMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQ2NlND",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "ZDJjOeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9DBjNT",
+              "passed": false,
+              "assertion": {
+                "id": "MTE0OeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTZkMz",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "OGQ0NeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9zhiMT",
+              "passed": false,
+              "assertion": {
+                "id": "Mzc5NeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQmIwZD",
+                "text": "Screen reader switched from reading mode to interaction mode",
+                "phrase": "switch from reading mode to interaction mode",
+                "priority": "EXCLUDE"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "YzI0NeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9GE2Mj",
+              "passed": true,
+              "assertion": {
+                "id": "ZDRlNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQDExNm",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MjU3OeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9GI3ZG",
+              "passed": true,
+              "assertion": {
+                "id": "MDIzNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQGRlOT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MjUzNeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9DRmZD",
+              "passed": true,
+              "assertion": {
+                "id": "NDdjMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQzdmYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "NTk4ZeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9jZiYj",
+              "passed": false,
+              "assertion": {
+                "id": "MGMyMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQ2NlND",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "ZDJjOeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ9DBjNT",
+              "passed": false,
+              "assertion": {
+                "id": "MTE0OeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTZkMz",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "ZTI3MeyIxNCI6Ik1ERTFOZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6QXlaVCJ92RkNT",
+              "passed": false,
+              "assertion": {
+                "id": "OTBkNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTlmND",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "ZDI2YeyIxMyI6IllXUTVPZXlJeE1pSTZOemMyZlFHUTBZaiJ9zExYz",
+          "output": "\n128 Red slider\nYou are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+          "scenario": {
+            "commands": [
+              {
+                "id": "tab",
+                "text": "Tab",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ZmFlYeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9jAzYz",
+              "passed": true,
+              "assertion": {
+                "id": "ZDRlNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQDExNm",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZTM5ZeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9TI2MW",
+              "passed": true,
+              "assertion": {
+                "id": "MDIzNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQGRlOT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZDM2NeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9jE5NW",
+              "passed": true,
+              "assertion": {
+                "id": "NDdjMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQzdmYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "YjIzZeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9DljMm",
+              "passed": false,
+              "assertion": {
+                "id": "OTBkNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTlmND",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "ZDk5YeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9zc0YT",
+              "passed": false,
+              "assertion": {
+                "id": "MGMyMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQ2NlND",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "NzMwYeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9jk5OW",
+              "passed": false,
+              "assertion": {
+                "id": "MTE0OeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTZkMz",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "NmY2NeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9GNlYm",
+              "passed": false,
+              "assertion": {
+                "id": "Mzc5NeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQmIwZD",
+                "text": "Screen reader switched from reading mode to interaction mode",
+                "phrase": "switch from reading mode to interaction mode",
+                "priority": "EXCLUDE"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ZmFlYeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9jAzYz",
+              "passed": true,
+              "assertion": {
+                "id": "ZDRlNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQDExNm",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZTM5ZeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9TI2MW",
+              "passed": true,
+              "assertion": {
+                "id": "MDIzNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQGRlOT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZDM2NeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9jE5NW",
+              "passed": true,
+              "assertion": {
+                "id": "NDdjMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQzdmYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "ZDk5YeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9zc0YT",
+              "passed": false,
+              "assertion": {
+                "id": "MGMyMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQ2NlND",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "NzMwYeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9jk5OW",
+              "passed": false,
+              "assertion": {
+                "id": "MTE0OeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTZkMz",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "YjIzZeyIxNCI6IlpESTJZZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjl6RXhZeiJ9DljMm",
+              "passed": false,
+              "assertion": {
+                "id": "OTBkNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTlmND",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "ZTYzZeyIxMyI6IllXUTVPZXlJeE1pSTZOemMyZlFHUTBZaiJ9DE0M2",
+          "output": "\n128 Red slider\nYou are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+          "scenario": {
+            "commands": [
+              {
+                "id": "j",
+                "text": "j (single quick key nav on)",
+                "atOperatingMode": "singleQuickKeyNavOn"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "NGIwMeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9mU3NG",
+              "passed": true,
+              "assertion": {
+                "id": "ZDRlNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQDExNm",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZDIwYeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9TMyOT",
+              "passed": true,
+              "assertion": {
+                "id": "MDIzNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQGRlOT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZmYzMeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ92I3ZT",
+              "passed": true,
+              "assertion": {
+                "id": "NDdjMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQzdmYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "M2YyYeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9mE3OD",
+              "passed": false,
+              "assertion": {
+                "id": "OTBkNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTlmND",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "NmM2MeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9mQ2Yz",
+              "passed": false,
+              "assertion": {
+                "id": "MGMyMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQ2NlND",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "YzhkMeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9jhlNm",
+              "passed": false,
+              "assertion": {
+                "id": "MTE0OeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTZkMz",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "OTc0ZeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9jcwMm",
+              "passed": false,
+              "assertion": {
+                "id": "Mzc5NeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQmIwZD",
+                "text": "Screen reader switched from reading mode to interaction mode",
+                "phrase": "switch from reading mode to interaction mode",
+                "priority": "EXCLUDE"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "NGIwMeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9mU3NG",
+              "passed": true,
+              "assertion": {
+                "id": "ZDRlNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQDExNm",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZDIwYeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9TMyOT",
+              "passed": true,
+              "assertion": {
+                "id": "MDIzNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQGRlOT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZmYzMeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ92I3ZT",
+              "passed": true,
+              "assertion": {
+                "id": "NDdjMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQzdmYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "NmM2MeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9mQ2Yz",
+              "passed": false,
+              "assertion": {
+                "id": "MGMyMeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQ2NlND",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "YzhkMeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9jhlNm",
+              "passed": false,
+              "assertion": {
+                "id": "MTE0OeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTZkMz",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "M2YyYeyIxNCI6IlpUWXpaZXlJeE15STZJbGxYVVRWUFpYbEplRTFwU1RaT2VtTXlabEZIVVRCWmFpSjlERTBNMiJ9mE3OD",
+              "passed": false,
+              "assertion": {
+                "id": "OTBkNeyIzIjoiTkRkaU9leUl5SWpvaU1UWXpOak13SW4wVEF5TW0ifQTlmND",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": []
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "87",
+        "name": "17.5"
+      }
+    },
+    {
+      "id": "OTZkMeyIxMiI6Nzc2fQjgzNG",
+      "startedAt": "2024-12-11T17:00:08.400Z",
+      "completedAt": "2024-07-18T22:30:50.455Z",
+      "test": {
+        "id": "MWFlMeyIyIjoiMTYzNjMwIn0jU1OD",
+        "title": "Navigate backwards to a slider",
+        "rowNumber": 6,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-06-navBackToSlider-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "OTgyOeyIxMyI6Ik9UWmtNZXlJeE1pSTZOemMyZlFqZ3pORyJ9TgzMT",
+          "output": "\n128 Red slider\nYou are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.\nRed\nYou are currently on a selectable text.",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+left",
+                "text": "Control+Option+Left Arrow",
+                "atOperatingMode": "defaultMode"
+              },
+              {
+                "id": "ctrl+opt+left",
+                "text": "Control+Option+Left Arrow",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "N2FjZeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9TI0MW",
+              "passed": true,
+              "assertion": {
+                "id": "YjFjYeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQWZiYW",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MDEwNeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9GZmOD",
+              "passed": true,
+              "assertion": {
+                "id": "ZjgyMeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmMzMG",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "Mjk1YeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9jI2Yj",
+              "passed": true,
+              "assertion": {
+                "id": "MWI0OeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQGMxYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MmQ1ZeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9jFlMD",
+              "passed": false,
+              "assertion": {
+                "id": "Y2QxOeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTQ2ZD",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "MjNkNeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ92FlOD",
+              "passed": false,
+              "assertion": {
+                "id": "YmI4NeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQjliZT",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "OWFmOeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9WY4Nz",
+              "passed": false,
+              "assertion": {
+                "id": "YTI3ZeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmNjNT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "MjgwOeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9DQyZG",
+              "passed": false,
+              "assertion": {
+                "id": "NTg3YeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTU0Mz",
+                "text": "Screen reader switched from reading mode to interaction mode",
+                "phrase": "switch from reading mode to interaction mode",
+                "priority": "EXCLUDE"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "N2FjZeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9TI0MW",
+              "passed": true,
+              "assertion": {
+                "id": "YjFjYeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQWZiYW",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MDEwNeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9GZmOD",
+              "passed": true,
+              "assertion": {
+                "id": "ZjgyMeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmMzMG",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "Mjk1YeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9jI2Yj",
+              "passed": true,
+              "assertion": {
+                "id": "MWI0OeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQGMxYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "MjNkNeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ92FlOD",
+              "passed": false,
+              "assertion": {
+                "id": "YmI4NeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQjliZT",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "OWFmOeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9WY4Nz",
+              "passed": false,
+              "assertion": {
+                "id": "YTI3ZeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmNjNT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "MmQ1ZeyIxNCI6Ik9UZ3lPZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUZ3pNVCJ9jFlMD",
+              "passed": false,
+              "assertion": {
+                "id": "Y2QxOeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTQ2ZD",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "NjVjMeyIxMyI6Ik9UWmtNZXlJeE1pSTZOemMyZlFqZ3pORyJ9Tc1OG",
+          "output": "\n128 Red slider\nYou are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+          "scenario": {
+            "commands": [
+              {
+                "id": "shift+tab",
+                "text": "Shift+Tab",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "MjIyMeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9GJhYT",
+              "passed": true,
+              "assertion": {
+                "id": "YjFjYeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQWZiYW",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "YWIwMeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9mM1Yj",
+              "passed": true,
+              "assertion": {
+                "id": "ZjgyMeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmMzMG",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZWVlZeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9jNjNz",
+              "passed": true,
+              "assertion": {
+                "id": "MWI0OeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQGMxYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "YzgzYeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9mZjMD",
+              "passed": false,
+              "assertion": {
+                "id": "Y2QxOeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTQ2ZD",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "N2ViMeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9zhkNT",
+              "passed": false,
+              "assertion": {
+                "id": "YmI4NeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQjliZT",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "ZjNjZeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9mEwMz",
+              "passed": false,
+              "assertion": {
+                "id": "YTI3ZeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmNjNT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "OTQ5ZeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9TBmOG",
+              "passed": false,
+              "assertion": {
+                "id": "NTg3YeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTU0Mz",
+                "text": "Screen reader switched from reading mode to interaction mode",
+                "phrase": "switch from reading mode to interaction mode",
+                "priority": "EXCLUDE"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "MjIyMeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9GJhYT",
+              "passed": true,
+              "assertion": {
+                "id": "YjFjYeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQWZiYW",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "YWIwMeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9mM1Yj",
+              "passed": true,
+              "assertion": {
+                "id": "ZjgyMeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmMzMG",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZWVlZeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9jNjNz",
+              "passed": true,
+              "assertion": {
+                "id": "MWI0OeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQGMxYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "N2ViMeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9zhkNT",
+              "passed": false,
+              "assertion": {
+                "id": "YmI4NeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQjliZT",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "ZjNjZeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9mEwMz",
+              "passed": false,
+              "assertion": {
+                "id": "YTI3ZeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmNjNT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "YzgzYeyIxNCI6Ik5qVmpNZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjlUYzFPRyJ9mZjMD",
+              "passed": false,
+              "assertion": {
+                "id": "Y2QxOeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTQ2ZD",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "OGJiZeyIxMyI6Ik9UWmtNZXlJeE1pSTZOemMyZlFqZ3pORyJ9mRiNj",
+          "output": "\nRun Test Setup dimmed button\nYou are currently on a button. This item is dimmed.",
+          "scenario": {
+            "commands": [
+              {
+                "id": "shift+j",
+                "text": "Shift+j (single quick key nav on)",
+                "atOperatingMode": "singleQuickKeyNavOn"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ZWJiMeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9zU3YT",
+              "passed": false,
+              "assertion": {
+                "id": "YjFjYeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQWZiYW",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZjdmZeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9jk4Yj",
+              "passed": false,
+              "assertion": {
+                "id": "ZjgyMeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmMzMG",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MTllMeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9TU4Nj",
+              "passed": false,
+              "assertion": {
+                "id": "MWI0OeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQGMxYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ODZmOeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9GVjN2",
+              "passed": false,
+              "assertion": {
+                "id": "Y2QxOeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTQ2ZD",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "NWRhNeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9WU5OD",
+              "passed": false,
+              "assertion": {
+                "id": "YmI4NeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQjliZT",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "ZDM0MeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9TdkZT",
+              "passed": false,
+              "assertion": {
+                "id": "YTI3ZeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmNjNT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "MWM3NeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ92VkMz",
+              "passed": false,
+              "assertion": {
+                "id": "NTg3YeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTU0Mz",
+                "text": "Screen reader switched from reading mode to interaction mode",
+                "phrase": "switch from reading mode to interaction mode",
+                "priority": "EXCLUDE"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ZWJiMeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9zU3YT",
+              "passed": false,
+              "assertion": {
+                "id": "YjFjYeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQWZiYW",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZjdmZeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9jk4Yj",
+              "passed": false,
+              "assertion": {
+                "id": "ZjgyMeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmMzMG",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "MTllMeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9TU4Nj",
+              "passed": false,
+              "assertion": {
+                "id": "MWI0OeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQGMxYj",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "NWRhNeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9WU5OD",
+              "passed": false,
+              "assertion": {
+                "id": "YmI4NeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQjliZT",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "ZDM0MeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9TdkZT",
+              "passed": false,
+              "assertion": {
+                "id": "YTI3ZeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQmNjNT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "ODZmOeyIxNCI6Ik9HSmlaZXlJeE15STZJazlVV210TlpYbEplRTFwU1RaT2VtTXlabEZxWjNwT1J5SjltUmlOaiJ9GVjN2",
+              "passed": false,
+              "assertion": {
+                "id": "Y2QxOeyIzIjoiTVdGbE1leUl5SWpvaU1UWXpOak13SW4walUxT0QifQTQ2ZD",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": [
+            {
+              "id": "UNEXPECTED_CURSOR_POSITION",
+              "text": "Reading cursor position changed in an unexpected manner",
+              "impact": "SEVERE",
+              "details": "Cursor moves to the \" Run Test Setup button\""
+            }
+          ]
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "68",
+        "name": "17"
+      }
+    },
+    {
+      "id": "MDgyMeyIxMiI6Nzc2fQDNkMj",
+      "startedAt": "2024-12-11T17:00:08.663Z",
+      "completedAt": "2024-07-18T22:32:42.812Z",
+      "test": {
+        "id": "OTQzYeyIyIjoiMTYzNjMwIn0WIxNj",
+        "title": "Request information about a slider",
+        "rowNumber": 9,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-09-reqInfoAboutSlider-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "MTVjNeyIxMyI6Ik1EZ3lNZXlJeE1pSTZOemMyZlFETmtNaiJ9jAwMT",
+          "output": "\n128 Red horizontal slider is in the VoiceOver cursor",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+f3",
+                "text": "Control+Option+F3",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ODdhMeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9WRkZj",
+              "passed": true,
+              "assertion": {
+                "id": "ZTU5ZeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTBlYj",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZWU3MeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9WJhNm",
+              "passed": true,
+              "assertion": {
+                "id": "OTgzOeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQWY3OT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZjE0NeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9WI1OW",
+              "passed": true,
+              "assertion": {
+                "id": "MDAxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQGRkZT",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "YWY3ZeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9TA5OG",
+              "passed": true,
+              "assertion": {
+                "id": "ODE4NeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzgzYz",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "ZGE1MeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9jUyY2",
+              "passed": false,
+              "assertion": {
+                "id": "NGQzMeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTMyMG",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "YmYxNeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9DNmZm",
+              "passed": false,
+              "assertion": {
+                "id": "NDQxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzNlMT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ODdhMeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9WRkZj",
+              "passed": true,
+              "assertion": {
+                "id": "ZTU5ZeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTBlYj",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZWU3MeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9WJhNm",
+              "passed": true,
+              "assertion": {
+                "id": "OTgzOeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQWY3OT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "ZjE0NeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9WI1OW",
+              "passed": true,
+              "assertion": {
+                "id": "MDAxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQGRkZT",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "ZGE1MeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9jUyY2",
+              "passed": false,
+              "assertion": {
+                "id": "NGQzMeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTMyMG",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "YmYxNeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9DNmZm",
+              "passed": false,
+              "assertion": {
+                "id": "NDQxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzNlMT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "YWY3ZeyIxNCI6Ik1UVmpOZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlqQXdNVCJ9TA5OG",
+              "passed": true,
+              "assertion": {
+                "id": "ODE4NeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzgzYz",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "NzMwYeyIxMyI6Ik1EZ3lNZXlJeE1pSTZOemMyZlFETmtNaiJ9WYyNj",
+          "output": "\n128 Red horizontal slider has keyboard focus",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+f4",
+                "text": "Control+Option+F4",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "YmYyYeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9mZmY2",
+              "passed": true,
+              "assertion": {
+                "id": "ZTU5ZeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTBlYj",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "OGM5ZeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9TA1Yj",
+              "passed": true,
+              "assertion": {
+                "id": "OTgzOeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQWY3OT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "NzgwNeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9jcyNG",
+              "passed": true,
+              "assertion": {
+                "id": "MDAxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQGRkZT",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "NDg3NeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9DRlM2",
+              "passed": true,
+              "assertion": {
+                "id": "ODE4NeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzgzYz",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            },
+            {
+              "id": "MTZjNeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ92U2M2",
+              "passed": false,
+              "assertion": {
+                "id": "NGQzMeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTMyMG",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "YWQ3YeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9jIzND",
+              "passed": false,
+              "assertion": {
+                "id": "NDQxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzNlMT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "YmYyYeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9mZmY2",
+              "passed": true,
+              "assertion": {
+                "id": "ZTU5ZeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTBlYj",
+                "text": "Role 'slider' is conveyed",
+                "phrase": "convey role 'slider'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "OGM5ZeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9TA1Yj",
+              "passed": true,
+              "assertion": {
+                "id": "OTgzOeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQWY3OT",
+                "text": "Name 'Red' is conveyed",
+                "phrase": "convey name 'Red'",
+                "priority": "MUST"
+              }
+            },
+            {
+              "id": "NzgwNeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9jcyNG",
+              "passed": true,
+              "assertion": {
+                "id": "MDAxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQGRkZT",
+                "text": "Value '128' is conveyed",
+                "phrase": "convey value '128'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [
+            {
+              "id": "MTZjNeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ92U2M2",
+              "passed": false,
+              "assertion": {
+                "id": "NGQzMeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQTMyMG",
+                "text": "Minimum value '0' is conveyed",
+                "phrase": "convey minimum value '0'",
+                "priority": "SHOULD"
+              }
+            },
+            {
+              "id": "YWQ3YeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9jIzND",
+              "passed": false,
+              "assertion": {
+                "id": "NDQxNeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzNlMT",
+                "text": "Maximum value '255' is conveyed",
+                "phrase": "convey maximum value '255'",
+                "priority": "SHOULD"
+              }
+            }
+          ],
+          "mayAssertionResults": [
+            {
+              "id": "NDg3NeyIxNCI6Ik56TXdZZXlJeE15STZJazFFWjNsTlpYbEplRTFwU1RaT2VtTXlabEZFVG10TmFpSjlXWXlOaiJ9DRlM2",
+              "passed": true,
+              "assertion": {
+                "id": "ODE4NeyIzIjoiT1RRellleUl5SWpvaU1UWXpOak13SW4wV0l4TmoifQzgzYz",
+                "text": "Orientation 'horizontal' is conveyed",
+                "phrase": "convey orientation 'horizontal'",
+                "priority": "MAY"
+              }
+            }
+          ],
+          "negativeSideEffects": []
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "68",
+        "name": "17"
+      }
+    },
+    {
+      "id": "MTk0ZeyIxMiI6Nzc2fQTAyZj",
+      "startedAt": "2024-12-11T17:00:08.800Z",
+      "completedAt": "2024-07-18T22:42:26.876Z",
+      "test": {
+        "id": "NGJiNeyIyIjoiMTYzNjMwIn0TBkNz",
+        "title": "Increment a slider by one step",
+        "rowNumber": 11,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-11-incrementSliderByOneStep-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "ZDUyZeyIxMyI6Ik1UazBaZXlJeE1pSTZOemMyZlFUQXlaaiJ9jIzYT",
+          "output": "\n129",
+          "scenario": {
+            "commands": [
+              {
+                "id": "right",
+                "text": "Right Arrow (quick nav off)",
+                "atOperatingMode": "quickNavOff"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "Y2FjOeyIxNCI6IlpEVXlaZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjlqSXpZVCJ9DdmMD",
+              "passed": true,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "Y2FjOeyIxNCI6IlpEVXlaZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjlqSXpZVCJ9DdmMD",
+              "passed": true,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "MDk2NeyIxMyI6Ik1UazBaZXlJeE1pSTZOemMyZlFUQXlaaiJ9zY4MT",
+          "output": "\n129",
+          "scenario": {
+            "commands": [
+              {
+                "id": "up",
+                "text": "Up Arrow (quick nav off)",
+                "atOperatingMode": "quickNavOff"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ZTYxOeyIxNCI6Ik1EazJOZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjl6WTRNVCJ9TljNG",
+              "passed": true,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ZTYxOeyIxNCI6Ik1EazJOZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjl6WTRNVCJ9TljNG",
+              "passed": true,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "ZDA5MeyIxMyI6Ik1UazBaZXlJeE1pSTZOemMyZlFUQXlaaiJ9mIyMW",
+          "output": "\n128",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+shift+down",
+                "text": "Control+Option+Shift+Down Arrow",
+                "atOperatingMode": "defaultMode"
+              },
+              {
+                "id": "ctrl+opt+up",
+                "text": "Control+Option+Up Arrow",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "YmIwMeyIxNCI6IlpEQTVNZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjltSXlNVyJ9zc1OT",
+              "passed": false,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "YmIwMeyIxNCI6IlpEQTVNZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjltSXlNVyJ9zc1OT",
+              "passed": false,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": [
+            {
+              "id": "OTHER",
+              "text": "Other",
+              "impact": "SEVERE",
+              "details": "VoiceOver announces the wrong value."
+            }
+          ]
+        },
+        {
+          "id": "YmQ2YeyIxMyI6Ik1UazBaZXlJeE1pSTZOemMyZlFUQXlaaiJ9zEwYW",
+          "output": "\n128",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+shift+down",
+                "text": "Control+Option+Shift+Down Arrow",
+                "atOperatingMode": "defaultMode"
+              },
+              {
+                "id": "ctrl+opt+right",
+                "text": "Control+Option+Right Arrow",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "NDA1MeyIxNCI6IlltUTJZZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjl6RXdZVyJ9DRjMD",
+              "passed": false,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "NDA1MeyIxNCI6IlltUTJZZXlJeE15STZJazFVYXpCYVpYbEplRTFwU1RaT2VtTXlabEZVUVhsYWFpSjl6RXdZVyJ9DRjMD",
+              "passed": false,
+              "assertion": {
+                "id": "NzNkNeyIzIjoiTkdKaU5leUl5SWpvaU1UWXpOak13SW4wVEJrTnoifQmUxY2",
+                "text": "Value '129' is conveyed",
+                "phrase": "convey value '129'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": [
+            {
+              "id": "OTHER",
+              "text": "Other",
+              "impact": "SEVERE",
+              "details": "VoiceOver announces the wrong value."
+            }
+          ]
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "68",
+        "name": "17"
+      }
+    },
+    {
+      "id": "YTY5OeyIxMiI6Nzc2fQTAwYz",
+      "startedAt": "2024-12-11T17:00:08.871Z",
+      "completedAt": "2024-07-18T22:48:28.002Z",
+      "test": {
+        "id": "YWNhNeyIyIjoiMTYzNjMwIn0zQwZj",
+        "title": "Decrement a slider by one step",
+        "rowNumber": 13,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-13-decrementSliderByOneStep-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "MGZhYeyIxMyI6IllUWTVPZXlJeE1pSTZOemMyZlFUQXdZeiJ9jVkMG",
+          "output": "\n127",
+          "scenario": {
+            "commands": [
+              {
+                "id": "left",
+                "text": "Left Arrow (quick nav off)",
+                "atOperatingMode": "quickNavOff"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "NzQyZeyIxNCI6Ik1HWmhZZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjlqVmtNRyJ9jhjMG",
+              "passed": true,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "NzQyZeyIxNCI6Ik1HWmhZZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjlqVmtNRyJ9jhjMG",
+              "passed": true,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "YjEwNeyIxMyI6IllUWTVPZXlJeE1pSTZOemMyZlFUQXdZeiJ9zdiND",
+          "output": "\n127",
+          "scenario": {
+            "commands": [
+              {
+                "id": "down",
+                "text": "Down Arrow (quick nav off)",
+                "atOperatingMode": "quickNavOff"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "YTY1YeyIxNCI6IllqRXdOZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjl6ZGlORCJ9TFjNz",
+              "passed": true,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "YTY1YeyIxNCI6IllqRXdOZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjl6ZGlORCJ9TFjNz",
+              "passed": true,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": []
+        },
+        {
+          "id": "ZGM4YeyIxMyI6IllUWTVPZXlJeE1pSTZOemMyZlFUQXdZeiJ9WIzYW",
+          "output": "128",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+shift+down",
+                "text": "Control+Option+Shift+Down Arrow",
+                "atOperatingMode": "defaultMode"
+              },
+              {
+                "id": "ctrl+opt+down",
+                "text": "Control+Option+Down Arrow",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ZjlmMeyIxNCI6IlpHTTRZZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjlXSXpZVyJ92IxZG",
+              "passed": false,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ZjlmMeyIxNCI6IlpHTTRZZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjlXSXpZVyJ92IxZG",
+              "passed": false,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": [
+            {
+              "id": "OTHER",
+              "text": "Other",
+              "impact": "SEVERE",
+              "details": "VoiceOver announces the wrong value."
+            }
+          ]
+        },
+        {
+          "id": "OTM2MeyIxMyI6IllUWTVPZXlJeE1pSTZOemMyZlFUQXdZeiJ9mJjMj",
+          "output": "128",
+          "scenario": {
+            "commands": [
+              {
+                "id": "ctrl+opt+shift+down",
+                "text": "Control+Option+Shift+Down Arrow",
+                "atOperatingMode": "defaultMode"
+              },
+              {
+                "id": "ctrl+opt+left",
+                "text": "Control+Option+Left Arrow",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "NGQ0YeyIxNCI6Ik9UTTJNZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjltSmpNaiJ9zhlMW",
+              "passed": false,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "NGQ0YeyIxNCI6Ik9UTTJNZXlJeE15STZJbGxVV1RWUFpYbEplRTFwU1RaT2VtTXlabEZVUVhkWmVpSjltSmpNaiJ9zhlMW",
+              "passed": false,
+              "assertion": {
+                "id": "NmRmZeyIzIjoiWVdOaE5leUl5SWpvaU1UWXpOak13SW4welF3WmoifQjA1Nj",
+                "text": "Value '127' is conveyed",
+                "phrase": "convey value '127'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": [
+            {
+              "id": "OTHER",
+              "text": "Other",
+              "impact": "SEVERE",
+              "details": "VoiceOver announces the wrong value."
+            }
+          ]
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "68",
+        "name": "17"
+      }
+    },
+    {
+      "id": "ZDhkNeyIxMiI6Nzc2fQ2IyNm",
+      "startedAt": "2024-12-11T17:00:08.941Z",
+      "completedAt": "2024-07-18T22:49:30.572Z",
+      "test": {
+        "id": "Y2I1ZeyIyIjoiMTYzNjMwIn0jg4ZT",
+        "title": "Increment a slider by ten steps",
+        "rowNumber": 15,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-15-incrementSliderByTenSteps-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "OTg3NeyIxMyI6IlpEaGtOZXlJeE1pSTZOemMyZlEySXlObSJ9zlkZW",
+          "output": "138",
+          "scenario": {
+            "commands": [
+              {
+                "id": "pageUp",
+                "text": "Page Up",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ZmUwZeyIxNCI6Ik9UZzNOZXlJeE15STZJbHBFYUd0T1pYbEplRTFwU1RaT2VtTXlabEV5U1hsT2JTSjl6bGtaVyJ9TE3MW",
+              "passed": true,
+              "assertion": {
+                "id": "OGQwZeyIzIjoiWTJJMVpleUl5SWpvaU1UWXpOak13SW4wamc0WlQifQWViM2",
+                "text": "Value '138' is conveyed",
+                "phrase": "convey value '138'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ZmUwZeyIxNCI6Ik9UZzNOZXlJeE15STZJbHBFYUd0T1pYbEplRTFwU1RaT2VtTXlabEV5U1hsT2JTSjl6bGtaVyJ9TE3MW",
+              "passed": true,
+              "assertion": {
+                "id": "OGQwZeyIzIjoiWTJJMVpleUl5SWpvaU1UWXpOak13SW4wamc0WlQifQWViM2",
+                "text": "Value '138' is conveyed",
+                "phrase": "convey value '138'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": []
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "68",
+        "name": "17"
+      }
+    },
+    {
+      "id": "NTZkNeyIxMiI6Nzc2fQDRhZD",
+      "startedAt": "2024-12-11T17:00:08.991Z",
+      "completedAt": "2024-07-18T22:50:03.031Z",
+      "test": {
+        "id": "NDYxZeyIyIjoiMTYzNjMwIn0mUzYz",
+        "title": "Decrement a slider by ten steps",
+        "rowNumber": 17,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-17-decrementSliderByTenSteps-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "ZGEzYeyIxMyI6Ik5UWmtOZXlJeE1pSTZOemMyZlFEUmhaRCJ9WZmMz",
+          "output": "118",
+          "scenario": {
+            "commands": [
+              {
+                "id": "pageDown",
+                "text": "Page Down",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "NTE1MeyIxNCI6IlpHRXpZZXlJeE15STZJazVVV210T1pYbEplRTFwU1RaT2VtTXlabEZFVW1oYVJDSjlXWm1NeiJ9GY4OT",
+              "passed": true,
+              "assertion": {
+                "id": "OWEwNeyIzIjoiTkRZeFpleUl5SWpvaU1UWXpOak13SW4wbVV6WXoifQGFjZW",
+                "text": "Value '118' is conveyed",
+                "phrase": "convey value '118'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "NTE1MeyIxNCI6IlpHRXpZZXlJeE15STZJazVVV210T1pYbEplRTFwU1RaT2VtTXlabEZFVW1oYVJDSjlXWm1NeiJ9GY4OT",
+              "passed": true,
+              "assertion": {
+                "id": "OWEwNeyIzIjoiTkRZeFpleUl5SWpvaU1UWXpOak13SW4wbVV6WXoifQGFjZW",
+                "text": "Value '118' is conveyed",
+                "phrase": "convey value '118'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": []
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "68",
+        "name": "17"
+      }
+    },
+    {
+      "id": "MmI0ZeyIxMiI6Nzc2fQTg2Ym",
+      "startedAt": "2024-12-11T17:00:09.042Z",
+      "completedAt": "2024-07-18T22:51:41.321Z",
+      "test": {
+        "id": "MmI4ZeyIyIjoiMTYzNjMwIn0jQ3Mz",
+        "title": "Decrement a slider to the minimum value",
+        "rowNumber": 19,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-19-decrementSliderToMinimumValue-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "NWI4NeyIxMyI6Ik1tSTBaZXlJeE1pSTZOemMyZlFUZzJZbSJ9DE0MT",
+          "output": "\nheading level 3 Color Viewer",
+          "scenario": {
+            "commands": [
+              {
+                "id": "home",
+                "text": "Home",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ZTBiNeyIxNCI6Ik5XSTROZXlJeE15STZJazF0U1RCYVpYbEplRTFwU1RaT2VtTXlabEZVWnpKWmJTSjlERTBNVCJ9zIwOW",
+              "passed": false,
+              "assertion": {
+                "id": "NTJmNeyIzIjoiTW1JNFpleUl5SWpvaU1UWXpOak13SW4walEzTXoifQGE4OG",
+                "text": "Value '0' is conveyed",
+                "phrase": "convey value '0'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ZTBiNeyIxNCI6Ik5XSTROZXlJeE15STZJazF0U1RCYVpYbEplRTFwU1RaT2VtTXlabEZVWnpKWmJTSjlERTBNVCJ9zIwOW",
+              "passed": false,
+              "assertion": {
+                "id": "NTJmNeyIzIjoiTW1JNFpleUl5SWpvaU1UWXpOak13SW4walEzTXoifQGE4OG",
+                "text": "Value '0' is conveyed",
+                "phrase": "convey value '0'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": [
+            {
+              "id": "UNEXPECTED_CURSOR_POSITION",
+              "text": "Reading cursor position changed in an unexpected manner",
+              "impact": "SEVERE",
+              "details": "Cursor moves to heading."
+            }
+          ]
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "68",
+        "name": "17"
+      }
+    },
+    {
+      "id": "YmU5OeyIxMiI6Nzc2fQWNhNT",
+      "startedAt": "2024-12-11T17:00:09.089Z",
+      "completedAt": "2024-07-25T19:43:30.176Z",
+      "test": {
+        "id": "ZTVhMeyIyIjoiMTYzNjMwIn0TI3YT",
+        "title": "Increment a slider to the maximum value",
+        "rowNumber": 21,
+        "renderedUrl": "/aria-at/ed744e7bc3063e17ddd08c6e738195296c119757/build/tests/horizontal-slider/test-21-incrementSliderToMaximumValue-voiceover_macos.collected.html",
+        "testFormatVersion": 2
+      },
+      "scenarioResults": [
+        {
+          "id": "MTc4NeyIxMyI6IlltVTVPZXlJeE1pSTZOemMyZlFXTmhOVCJ92Q0NG",
+          "output": "\n255, 128, 128\nYou are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+          "scenario": {
+            "commands": [
+              {
+                "id": "end",
+                "text": "End",
+                "atOperatingMode": "defaultMode"
+              }
+            ]
+          },
+          "assertionResults": [
+            {
+              "id": "ZmVlYeyIxNCI6Ik1UYzROZXlJeE15STZJbGx0VlRWUFpYbEplRTFwU1RaT2VtTXlabEZYVG1oT1ZDSjkyUTBORyJ9TVhYj",
+              "passed": true,
+              "assertion": {
+                "id": "MjZjYeyIzIjoiWlRWaE1leUl5SWpvaU1UWXpOak13SW4wVEkzWVQifQmI4OT",
+                "text": "Value '255' is conveyed",
+                "phrase": "convey value '255'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "mustAssertionResults": [
+            {
+              "id": "ZmVlYeyIxNCI6Ik1UYzROZXlJeE15STZJbGx0VlRWUFpYbEplRTFwU1RaT2VtTXlabEZYVG1oT1ZDSjkyUTBORyJ9TVhYj",
+              "passed": true,
+              "assertion": {
+                "id": "MjZjYeyIzIjoiWlRWaE1leUl5SWpvaU1UWXpOak13SW4wVEkzWVQifQmI4OT",
+                "text": "Value '255' is conveyed",
+                "phrase": "convey value '255'",
+                "priority": "MUST"
+              }
+            }
+          ],
+          "shouldAssertionResults": [],
+          "mayAssertionResults": [],
+          "negativeSideEffects": [
+            {
+              "id": "EXCESSIVELY_VERBOSE",
+              "text": "Output is excessively verbose, e.g., includes redundant and/or irrelevant speech",
+              "impact": "SEVERE",
+              "details": "VoiceOver announces the previous value several times after moving to the maximum value."
+            }
+          ]
+        }
+      ],
+      "atVersion": {
+        "id": "55",
+        "name": "14.5",
+        "releasedAt": "2024-06-13T13:11:33.809Z",
+        "supportedByAutomation": false
+      },
+      "browserVersion": {
+        "id": "87",
+        "name": "17.5"
+      }
+    }
+  ]
+}
